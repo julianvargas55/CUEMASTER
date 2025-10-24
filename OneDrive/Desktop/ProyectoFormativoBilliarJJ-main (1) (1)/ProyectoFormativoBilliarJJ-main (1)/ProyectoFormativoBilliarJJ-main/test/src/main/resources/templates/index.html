@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="@{/hola}">Inicio de Sesión</title>
+    <link rel="stylesheet" th:href="@{/assets/css/login.css}"> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="login-page">
+        <div class="login-container">
+            <h1 class="login-title" th:text="@{INGRESA}">Acceso al Sistema</h1>
+            
+            <form class="login-form" th:action="@{/login}" method="POST">
+                
+                <div th:if="${param.error}" class="alert alert-danger">
+                    <span th:text="@{login.error}">Usuario o contraseña inválidos.</span>
+                </div>
+                
+                <div class="input-group">
+                    <label for="username"><i class="fas fa-user"></i> <span th:text="@{usuario}">Usuario</span></label>
+                    <input type="text" id="username" name="username" th:placeholder="@{/}" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="password"><i class="fas fa-lock"></i> <span th:text="@{contraseña}">Contraseña</span></label>
+                    <input type="password" id="password" name="password" th:placeholder="@{/}" required>
+                </div>
+                
+                <button type="submit" class="btn-login" th:text="@{Iniciar Sesion}">Iniciar Sesión</button>
+                
+                <p class="forgot-password">
+              s
+                </p>
+            </form>
+            
+            <p class="register-link">
+                <a th:href="@{/registro}" th:text="@{registarse}">Regístrate aquí</a>
+            </p>
+        </div>
+    </div>
+
+</body>
+</html>

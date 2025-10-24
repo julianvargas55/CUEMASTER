@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="@{dashboard.title}">Dashboard de Gestión (Modelo Relacional)</title>
+    <link rel="stylesheet" th:href="@{/assets/css/usuario.css}"> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo" th:text="#{app.name}">Panel de Control</div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item" th:classappend="${view == 'usuarios' ? 'active' : ''}">
+                        <a th:href="@{/dashboard/usuarios}"><i class="fas fa-users"></i> <span th:text="#{nav.users}">Usuarios</span></a>
+                    </li>
+                    <li class="nav-item" th:classappend="${view == 'productos' ? 'active' : ''}">
+                        <a th:href="@{/dashboard/productos}"><i class="fas fa-box"></i> <span th:text="#{nav.products}">Productos</span></a>
+                    </li>
+                    <li class="nav-item" th:classappend="${view == 'pedidos' ? 'active' : ''}">
+                        <a th:href="@{/dashboard/pedidos}"><i class="fas fa-shopping-cart"></i> <span th:text="#{nav.orders}">Pedidos</span></a>
+                    </li>
+                    <li class="nav-item" th:classappend="${view == 'servicios' ? 'active' : ''}">
+                        <a th:href="@{/dashboard/servicios}"><i class="fas fa-wrench"></i> <span th:text="#{nav.services}">Servicios</span></a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h2 th:text="#{header.title}">Gestión de Entidades</h2>
+                <div class="user-info"><i class="fas fa-user-circle"></i> <span th:text="${userName ?: 'Admin'}">Admin</span></div>
+            </header>
+
+            <section id="usuarios" class="data-view active">
+                <h3 th:text="#{section.users.summary}">Resumen de Usuarios</h3>
+                <div class="kpi-cards">
+                    <div class="card card-blue">
+                        <h4 th:text="#{kpi.totalUsers}">Total de Usuarios</h4>
+                        <p th:text="${totalUsuarios ?: 150}">150</p>
+                    </div>
+                    <div class="card card-green">
+                        <h4 th:text="#{kpi.activeUsers}">Usuarios Activos</h4>
+                        <p th:text="${usuariosActivos ?: 125}">125</p>
+                    </div>
+                </div>
+
+                <div class="data-table">
+                    <h4 th:text="#{table.users.details}">Detalle de Usuarios</h4>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th th:text="#{table.header.id}">ID</th>
+                                <th th:text="#{table.header.name}">Nombre</th>
+                                <th th:text="#{table.header.lastOrder}">Último Pedido</th>
+                                <th th:text="#{table.header.actions}">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="user : ${listaUsuarios}">
+                                <td th:text="${user.id}">101</td>
+                                <td th:text="${user.nombre}">Carlos Ruiz</td>
+                                <td th:text="${#dates.format(user.ultimoPedido, 'yyyy-MM-dd')}">2025-10-20</td>
+                                <td>
+                                    <a th:href="@{/usuarios/ver/{id}(id=${user.id})}" th:text="#{action.view}">Ver</a>
+                                </td>
+                            </tr>
+                            <tr th:remove="all">
+                                <td>102</td>
+                                <td>Elena Torres</td>
+                                <td>2025-09-15</td>
+                                <td><a href="#">Ver</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <section id="productos" class="data-view hidden" th:if="${view == 'productos'}">
+                <h3 th:text="#{section.products.catalog}">Catálogo de Productos</h3>
+                </section>
+            
+            <section id="pedidos" class="data-view hidden" th:if="${view == 'pedidos'}">
+                <h3 th:text="#{section.orders.admin}">Administración de Pedidos</h3>
+            </section>
+            
+            <section id="servicios" class="data-view hidden" th:if="${view == 'servicios'}">
+                <h3 th:text="#{section.services.management}">Gestión de Servicios</h3>
+            </section>
+
+        </main>
+    </div>
+
+</body>
+</html>

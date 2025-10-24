@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Integral | TEJO JJ</title>
+    <link rel="stylesheet" th:href="@{/assets/css/tejo.css}"> 
+   
+</head>
+<body>
+    <div class="main-dashboard-container">
+        
+        <aside class="sidebar-menu">
+            <div class="logo-sidebar">
+                <i class="fas fa-hand-rock"></i> TEJO JJ
+            </div>
+            <nav>
+                <ul>
+                    <li class="active"><a th:href="@{/#}"><i class="fas fa-home"></i> Resumen Operacional</a></li>
+                    
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+				<a th:href="@{/administrador}"><i class="fas fa-sign-out-alt"></i> Regresar</a>
+            </div>
+        </aside>
+
+        <main class="dashboard-content">
+            
+            <header class="dashboard-header">
+                <h1>Operación Diaria de Tejo</h1>
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i> 
+                    <span style="color: var(--color-acento-principal);">Administrador</span>
+                </div>
+            </header>
+
+            <section class="metrics-grid">
+                
+                <div class="metric-card">
+                    <i class="fas fa-grip-lines-vertical card-icon green"></i>
+                    <h2>Canchas Ocupadas</h2>
+                    <p class="value">3 / 6</p>
+                </div>
+                
+                <div class="metric-card">
+                    <i class="fas fa-user-friends card-icon blue"></i>
+                    <h2>Reservas (Próx. 3h)</h2>
+                    <p class="value">5</p>
+                </div>
+                
+                <div class="metric-card">
+                    <i class="fas fa-bomb card-icon yellow"></i>
+                    <h2>Mechas Usadas Hoy</h2>
+                    <p class="value">95</p>
+                </div>
+                
+                <div class="metric-card">
+                    <i class="fas fa-dollar-sign card-icon red"></i>
+                    <h2>Venta Total del Día</h2>
+                    <p class="value">$1,200 MXN</p>
+                </div>
+            </section>
+
+            <section class="live-tables">
+                <h2>Canchas y Tiempos en Curso</h2>
+                
+                <div class="table-list">
+                    
+                    <div class="table-item occupied">
+                        <span class="table-number">Cancha Los Pinos</span>
+                        <span class="time-elapsed"><i class="fas fa-hourglass-half"></i> Tiempo: 00:45:00</span>
+                        <span class="action-btn">Finalizar Partida</span>
+                    </div>
+
+                    <div class="table-item reserved">
+                        <span class="table-number">Cancha La Montaña</span>
+                        <span class="time-elapsed"><i class="fas fa-user-clock"></i> Reserva a las 13:30</span>
+                        <span class="action-btn">Confirmar Llegada</span>
+                    </div>
+                    
+                     <div class="table-item available">
+                        <span class="table-number">Cancha El Sol</span>
+                        <span class="time-elapsed">Disponible</span>
+                        <span class="action-btn">Asignar Equipo</span>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="live-tables" style="margin-top: 40px;">
+                <h2>Stock Crítico (Mechas y Discos)</h2>
+                <div class="table-list">
+                    
+                    <div class="table-item item-low">
+                        <span class="table-number"><i class="fas fa-exclamation-triangle"></i> Mechas de Seguridad</span>
+                        <span class="time-elapsed">Stock: 10 und. (¡Pedir!)</span>
+                        <span class="action-btn">Ir a Inventario</span>
+                    </div>
+
+                    <div class="table-item item-low">
+                        <span class="table-number"><i class="fas fa-bullseye"></i> Disco Principal Set #2</span>
+                        <span class="time-elapsed">Estado: Requiere reemplazo</span>
+                        <span class="action-btn">Añadir Tarea</span>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</body>
+</html>
