@@ -1,0 +1,116 @@
+{
+  "info": {
+    "name": "PokemonApi",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Listar getAll",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/PokemonApi/pokemon?action=getAll",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["PokemonApi","pokemon"],
+          "query": [{"key":"action","value":"getAll"}]
+        }
+      }
+    },
+    {
+      "name": "getById",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/PokemonApi/pokemon?action=getById&id=1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["PokemonApi","pokemon"],
+          "query": [{"key":"action","value":"getById"},{"key":"id","value":"1"}]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/PokemonApi/pokemon?action=search&query=pika",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["PokemonApi","pokemon"],
+          "query": [{"key":"action","value":"search"},{"key":"query","value":"pika"}]
+        }
+      }
+    },
+    {
+      "name": "getExternal",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/PokemonApi/pokemon?action=getExternal&param=pikachu",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["PokemonApi","pokemon"],
+          "query": [{"key":"action","value":"getExternal"},{"key":"param","value":"pikachu"}]
+        }
+      }
+    },
+    {
+      "name": "create",
+      "request": {
+        "method": "POST",
+        "header": [{"key":"Content-Type","value":"application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigoRegistro\": \"PK-0001\",\n  \"pokemonId\": 25,\n  \"nombre\": \"pikachu\",\n  \"nombreJapones\": \"ピカチュウ\",\n  \"tipo1\": \"electric\",\n  \"spriteUrl\": \"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png\",\n  \"hp\": 35,\n  \"ataque\": 55,\n  \"defensa\": 40,\n  \"ataqueEspecial\": 50,\n  \"defensaEspecial\": 50,\n  \"velocidad\": 90,\n  \"nombreEntrenador\": \"Ash\",\n  \"emailEntrenador\": \"ash@example.com\",\n  \"apodo\": \"Pika\",\n  \"nivel\": 10,\n  \"esCapturado\": true\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/PokemonApi/pokemon?action=create",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["PokemonApi","pokemon"],
+          "query": [{"key":"action","value":"create"}]
+        }
+      }
+    },
+    {
+      "name": "update",
+      "request": {
+        "method": "POST",
+        "header": [{"key":"Content-Type","value":"application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 1,\n  \"codigoRegistro\": \"PK-0001\",\n  \"pokemonId\": 25,\n  \"nombre\": \"pikachu\",\n  \"nombreJapones\": \"ピカチュウ\",\n  \"tipo1\": \"electric\",\n  \"spriteUrl\": \"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png\",\n  \"hp\": 36,\n  \"ataque\": 56,\n  \"defensa\": 41,\n  \"ataqueEspecial\": 51,\n  \"defensaEspecial\": 51,\n  \"velocidad\": 91,\n  \"nombreEntrenador\": \"Ash\",\n  \"emailEntrenador\": \"ash@example.com\",\n  \"apodo\": \"Pika\",\n  \"nivel\": 11,\n  \"esCapturado\": true\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/PokemonApi/pokemon?action=update",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["PokemonApi","pokemon"],
+          "query": [{"key":"action","value":"update"}]
+        }
+      }
+    },
+    {
+      "name": "delete",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "http://localhost:8080/PokemonApi/pokemon?id=1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["PokemonApi","pokemon"],
+          "query": [{"key":"id","value":"1"}]
+        }
+      }
+    }
+  ]
+}
