@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Integral | BILLAR JJ</title>
+    <link rel="stylesheet" th:href="@{/assets/css/administrador.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/assets/css/Billar.css}">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <style>
+        /* Variables de Color Finales */
+        :root {
+            --dark-bg: #111818;
+            --card-bg: #1A2727;
+            --sidebar-bg: #101616;
+            --accent-color: #00BCD4;
+            --text-light: #E0E0E0;
+            --text-subtle: #999;
+            --green-paid: #219d5b;
+            --red-pending: #e74c3c;
+            --hover-bg: #223434;
+            --sombra: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+            --sombra-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+            --borde-radius: 8px;
+            --transicion: all 0.3s ease;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        .main-dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar-menu {
+            width: 250px;
+            background-color: var(--sidebar-bg);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo-sidebar {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 0 20px;
+            color: var(--color-texto-claro);
+            font-size: 1.5em;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-sidebar i {
+            margin-right: 10px;
+            color: var(--color-acento-principal);
+            font-size: 1.8rem;
+        }
+
+        .sidebar-menu nav {
+            flex-grow: 1;
+        }
+
+        .sidebar-menu ul {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 20px;
+            color: var(--text-subtle);
+            text-decoration: none;
+            transition: var(--transicion);
+            border-radius: var(--borde-radius);
+            margin: 5px 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-menu li a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .sidebar-menu li a:hover::before {
+            left: 100%;
+        }
+
+        .sidebar-menu li a:hover, .sidebar-menu li.active a {
+            background-color: var(--hover-bg);
+            color: var(--accent-color);
+        }
+
+        .sidebar-menu li.active a {
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-footer a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: var(--text-subtle);
+            text-decoration: none;
+            transition: var(--transicion);
+            border-radius: var(--borde-radius);
+            margin: 5px 10px;
+        }
+
+        .sidebar-footer a:hover {
+            background-color: var(--hover-bg);
+            color: var(--red-pending);
+        }
+
+        .dashboard-content {
+            flex: 1;
+            padding: 20px 24px;
+            background-color: var(--dark-bg);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .dashboard-inner {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dashboard-header h1 {
+            font-size: 1.8rem;
+            color: var(--text-light);
+            margin: 0;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 15px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-subtle);
+            font-size: 0.9rem;
+        }
+
+        .user-info i {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (min-width: 1200px) {
+            .metrics-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .metric-card {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: var(--borde-radius);
+            display: flex;
+            align-items: center;
+            box-shadow: var(--sombra);
+            transition: var(--transicion);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--sombra-hover);
+        }
+
+        .metric-card .card-icon {
+            font-size: 40px;
+            color: var(--accent-color);
+            margin-right: 20px;
+        }
+
+        .metric-card h2 {
+            font-size: 0.9em;
+            color: var(--text-subtle);
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .metric-card .value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--text-light);
+        }
+
+        .metric-card .stat-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-section {
+            background-color: var(--card-bg);
+            padding: 22px 24px;
+            border-radius: var(--borde-radius);
+            box-shadow: var(--sombra);
+            margin-top: 10px;
+            margin-bottom: 18px;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .section-title {
+            color: var(--text-light);
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 15px;
+        }
+
+        .filters-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-subtle);
+        }
+
+        .search-box input, .filter-select {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            background-color: var(--hover-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--borde-radius);
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .filter-select {
+            padding-left: 15px;
+            min-width: 150px;
+            border-radius: var(--borde-radius);
+        }
+
+        .action-btn {
+            padding: 12px 20px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: var(--borde-radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: var(--transicion);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            background-color: var(--accent-color);
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.btn-danger {
+            background-color: var(--red-pending);
+        }
+
+        .action-btn.btn-danger:hover {
+            background-color: var(--red-pending);
+            opacity: 0.8;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .data-table thead th {
+            background-color: var(--hover-bg);
+            color: var(--text-subtle);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        .data-table tbody td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+        }
+
+        .data-table tbody tr:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.occupied {
+            background-color: var(--red-pending);
+            color: white;
+        }
+
+        .status-badge.available {
+            background-color: var(--green-paid);
+            color: white;
+        }
+
+        .status-badge.reserved {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--borde-radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: var(--transicion);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-color);
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background-color: var(--green-paid);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: var(--green-paid);
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+
+        .live-tables h2 {
+            color: var(--text-light);
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 15px;
+        }
+
+        .table-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .table-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .table-item {
+            background-color: var(--card-bg);
+            border-radius: var(--borde-radius);
+            padding: 20px;
+            box-shadow: var(--sombra);
+            transition: var(--transicion);
+        }
+
+        .table-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--sombra-hover);
+        }
+
+        .table-image {
+            width: 100%;
+            height: 140px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            background: #000;
+        }
+
+        .table-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .table-item-placeholder {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-subtle);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            margin: 10% auto;
+            padding: 0;
+            border-radius: var(--borde-radius);
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--sombra-hover);
+        }
+
+        .modal-header {
+            background-color: var(--hover-bg);
+            padding: 20px;
+            border-radius: var(--borde-radius) var(--borde-radius) 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            color: var(--text-light);
+            margin: 0;
+        }
+
+        .close {
+            color: var(--text-subtle);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: var(--text-light);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: var(--hover-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--borde-radius);
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .notificacion {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: var(--borde-radius);
+            color: white;
+            font-weight: 600;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+            box-shadow: var(--sombra);
+        }
+
+        .notificacion.success {
+            background-color: var(--green-paid);
+        }
+
+        .notificacion.error {
+            background-color: var(--red-pending);
+        }
+
+        .notificacion.info {
+            background-color: var(--accent-color);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+
+    </style>
+</head>
+<body>
+    <!-- Contenedor de notificaciones -->
+    <div id="notificaciones"></div>
+    
+    <div class="dashboard-container">
+        <!-- Barra lateral unificada con el dashboard principal -->
+        <div class="sidebar">
+            <div class="logo-area">
+                <i class='bx bxs-user-circle' style="font-size: 50px;"></i>
+                <div class="app-name">Administrador</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a th:href="@{/administrador}" class="nav-item">
+                    <i class='bx bxs-dashboard icon'></i>
+                    <span>Inicio</span>
+                </a>
+                <a th:href="@{/administrador/Billar}" class="nav-item active">
+                    <i class='bx bxs-group icon'></i>
+                    <span>Billar</span>
+                </a>
+                <a th:href="@{/administrador/indextejo}" class="nav-item">
+                    <i class='bx bxs-group icon'></i>
+                    <span>Tejo</span>
+                </a>
+                <a th:href="@{/administrador/indexbolirana}" class="nav-item">
+                    <i class='bx bxs-group icon'></i>
+                    <span>Bolirana</span>
+                </a>
+                <a th:href="@{/administrador/indexreservas}" class="nav-item">
+                    <i class='bx bxs-group icon'></i>
+                    <span>Reservas</span>
+                </a>
+                <a th:href="@{/administrador/indexinventario}" class="nav-item">
+                    <i class='bx bxs-group icon'></i>
+                    <span>Inventario</span>
+                </a>
+                <a th:href="@{/administrador/indexreportes}" class="nav-item">
+                    <i class='bx bxs-group icon'></i>
+                    <span>Reportes</span>
+                </a>
+            </nav>
+            <a th:href="@{/}" class="nav-item">
+                <i class='bx bx-log-out-circle icon'></i>
+                <span>Cerrar Sesion</span>
+            </a>
+        </div>
+
+        <div class="main-content">
+            <div class="dashboard-inner" th:attr="data-precio-hora=${precioBillarHora}">
+            <header class="dashboard-header">
+                <h1 id="page-title">Gestión de Mesas de Billar</h1>
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i> 
+                    <span>Administrador</span>
+                </div>
+            </header>
+            
+            <!-- Efecto de bola de billar flotante -->
+            <div class="floating-billiard-ball">🎱</div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <i class="fas fa-table card-icon"></i>
+                    <div class="stat-info">
+                        <h2>Mesas Ocupadas</h2>
+                        <p class="value" th:text="${mesasOcupadas} + ' / ' + ${totalMesas}">0 / 10</p>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <i class="fas fa-clock card-icon"></i>
+                    <div class="stat-info">
+                        <h2>Tiempo Promedio</h2>
+                        <p class="value" th:text="${tiempoPromedio} + ' min'">45 min</p>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <i class="fas fa-dollar-sign card-icon"></i>
+                    <div class="stat-info">
+                        <h2>Mesas Disponibles</h2>
+                        <p class="value" th:text="${mesasDisponibles}">$0.00</p>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <i class="fas fa-users card-icon"></i>
+                    <div class="stat-info">
+                        <h2>Jugadores Activos</h2>
+                        <p class="value" th:text="${jugadoresActivos}">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <section class="live-tables">
+                <h2>
+                    <i class="fas fa-chess-rook"></i>
+                    Gestión de Mesas
+                </h2>
+                
+                <div class="table-controls">
+                    <button class="btn btn-primary" id="btn-nuevo-juego">
+                        <i class="fas fa-plus"></i> Nuevo Juego
+                    </button>
+                    <button class="btn btn-success" id="btn-aceptar-cambios">
+                        <i class="fas fa-check"></i> Aceptar Cambios
+                    </button>
+                </div>
+
+                <form th:action="@{/administrador/mesas/crear}" method="post" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <input type="text" name="numero" class="form-control" placeholder="Número de mesa" required style="max-width: 160px;">
+                    <input type="number" name="capacidad" class="form-control" min="1" placeholder="Capacidad" required style="max-width: 160px;">
+                    <input type="hidden" name="tipo" value="BILLAR">
+                    <input type="hidden" name="modulo" value="billar">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Agregar Mesa
+                    </button>
+                </form>
+
+                <div class="table-list" id="lista-mesas">
+                    <div th:if="${mesas == null or mesas.isEmpty()}" class="table-item-placeholder">
+                        <i class="fas fa-ban"></i>
+                        <p>No hay mesas registradas</p>
+                    </div>
+                    <div th:each="mesa : ${mesas}" th:if="${mesas != null and not mesas.isEmpty()}" 
+                         class="table-item" 
+                         th:classappend="${mesa.estado == 'OCUPADA' ? 'occupied' : (mesa.estado == 'MANTENIMIENTO' ? 'maintenance' : 'available')}"
+                         th:attr="data-mesa-id=${mesa.id}, data-inicio-uso=${mesa.inicioUso}">
+                        <div class="table-image">
+                            <img th:src="${mesa.tipo == 'BOLIRANA' ? '/assets/imagenes/images.jpg' : (mesa.tipo == 'TEJO' ? '/assets/imagenes/Tejo-Bogota.jpg' : '/assets/imagenes/mesas.jpg')}"
+                                 alt="Mesa de juego"
+                                 onerror="this.src='https://via.placeholder.com/400x200?text=Mesa';">
+                        </div>
+                        <div class="table-header">
+                            <span class="table-number" th:text="${'Mesa #' + (mesa.numero != null ? mesa.numero : mesa.id)}">Mesa #1</span>
+                            <span class="table-status" 
+                                  th:classappend="${mesa.estado == 'OCUPADA' ? 'status-occupied' : (mesa.estado == 'MANTENIMIENTO' ? 'status-maintenance' : 'status-available')}"
+                                  th:text="${mesa.estado != null ? mesa.estado : 'SIN ESTADO'}">DISPONIBLE</span>
+                        </div>
+                        <div class="table-info">
+                            <div class="info-row">
+                                <i class="fas fa-chair"></i>
+                                <span>Capacidad: <strong th:text="${mesa.capacidad != null ? mesa.capacidad : 'N/A'}">4</strong></span>
+                            </div>
+                            <div class="info-row" th:if="${mesa.estado == 'OCUPADA'}">
+                                <i class="fas fa-clock"></i>
+                                <span>Tiempo: <strong th:attr="id=${'time-' + mesa.id}">00:00:00</strong></span>
+                            </div>
+                            <div class="info-row" th:if="${mesa.estado == 'OCUPADA'}">
+                                <i class="fas fa-user"></i>
+                                <span>Jugadores: <strong>2</strong></span>
+                            </div>
+                            <div class="info-row" th:if="${mesa.estado == 'OCUPADA'}">
+                                <i class="fas fa-dollar-sign"></i>
+                                <span>Costo: <strong th:attr="id=${'cost-' + mesa.id}">$0.00</strong></span>
+                            </div>
+                        </div>
+                        <div class="table-actions">
+                            <form th:if="${mesa.estado == 'DISPONIBLE'}" th:action="@{'/administrador/mesas/' + ${mesa.id} + '/ocupar'}" method="post" style="display:inline-block;">
+                                <input type="hidden" name="modulo" value="billar" />
+                                <button type="submit" class="action-btn">
+                                    <i class="fas fa-play"></i> Iniciar
+                                </button>
+                            </form>
+                            <form th:if="${mesa.estado == 'DISPONIBLE'}" th:action="@{'/administrador/mesas/' + ${mesa.id} + '/mantenimiento'}" method="post" style="display:inline-block; margin-left: 8px;">
+                                <input type="hidden" name="modulo" value="billar" />
+                                <button type="submit" class="action-btn btn-warning">
+                                    <i class="fas fa-tools"></i> Mant.
+                                </button>
+                            </form>
+                            <form th:if="${mesa.estado == 'OCUPADA'}" th:action="@{'/administrador/mesas/' + ${mesa.id} + '/liberar'}" method="post" style="display:inline-block;">
+                                <input type="hidden" name="modulo" value="billar" />
+                                <button type="submit" class="action-btn btn-danger">
+                                    <i class="fas fa-stop"></i> Terminar
+                                </button>
+                            </form>
+                            <form th:if="${mesa.estado == 'MANTENIMIENTO'}" th:action="@{'/administrador/mesas/' + ${mesa.id} + '/liberar'}" method="post" style="display:inline-block;">
+                                <input type="hidden" name="modulo" value="billar" />
+                                <button type="submit" class="action-btn btn-warning">
+                                    <i class="fas fa-wrench"></i> Liberar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Modal para nuevo juego -->
+            <div id="modal-nuevo-juego" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2><i class="fas fa-play-circle"></i> Iniciar Nuevo Juego</h2>
+                        <span class="close">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <form id="form-nuevo-juego" th:action="@{/administrador/billar/nuevo-juego}" method="post">
+                            <div class="form-group">
+                                <label for="mesa">
+                                    <i class="fas fa-chess-rook"></i> Mesa
+                                </label>
+                                <select id="mesa" name="mesaId" class="form-control" required>
+                                    <option value="">Seleccione una mesa</option>
+                                    <option th:each="mesa : ${mesas}"
+                                            th:value="${mesa.id}"
+                                            th:text="${'Mesa #' + (mesa.numero != null ? mesa.numero : mesa.id)}">
+                                        Mesa
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="jugador">
+                                    <i class="fas fa-user"></i> Nombre del Jugador
+                                </label>
+                                <input type="text" id="jugador" name="jugador" class="form-control" required 
+                                       placeholder="Ingrese el nombre del jugador">
+                            </div>
+                            <div class="form-group">
+                                <label for="tipo-juego">
+                                    <i class="fas fa-gamepad"></i> Tipo de Juego
+                                </label>
+                                <select id="tipo-juego" name="tipoJuego" class="form-control" required>
+                                    <option value="">Seleccione el tipo de juego</option>
+                                    <option value="pool">Pool (Bola 8)</option>
+                                    <option value="snooker">Snooker</option>
+                                    <option value="frances">Billar Francés</option>
+                                </select>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" onclick="document.getElementById('modal-nuevo-juego').style.display='none'">
+                                    <i class="fas fa-times"></i> Cancelar
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-play"></i> Iniciar Juego
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var container = document.querySelector('.dashboard-inner');
+            if (!container) return;
+
+            var precioHoraStr = container.getAttribute('data-precio-hora') || '0';
+            var precioHora = parseFloat(precioHoraStr.replace(',', '.')) || 0;
+
+            var mesas = [];
+            document.querySelectorAll('.table-item[data-mesa-id]').forEach(function (item) {
+                var id = item.getAttribute('data-mesa-id');
+                var inicioUso = item.getAttribute('data-inicio-uso');
+                if (id && inicioUso) {
+                    var inicio = new Date(inicioUso);
+                    if (!isNaN(inicio.getTime())) {
+                        mesas.push({ id: id, inicio: inicio });
+                    }
+                }
+            });
+
+            function formatearTiempo(ms) {
+                if (ms < 0) ms = 0;
+                var totalSeg = Math.floor(ms / 1000);
+                var horas = Math.floor(totalSeg / 3600);
+                var minutos = Math.floor((totalSeg % 3600) / 60);
+                var segundos = totalSeg % 60;
+                function dos(n) { return n.toString().padStart(2, '0'); }
+                return dos(horas) + ':' + dos(minutos) + ':' + dos(segundos);
+            }
+
+            function actualizar() {
+                var ahora = new Date();
+                mesas.forEach(function (mesa) {
+                    var ms = ahora - mesa.inicio;
+                    var tiempoEl = document.getElementById('time-' + mesa.id);
+                    if (tiempoEl) {
+                        tiempoEl.textContent = formatearTiempo(ms);
+                    }
+                    if (precioHora > 0) {
+                        var horas = ms / (1000 * 60 * 60);
+                        var costo = horas * precioHora;
+                        var costoEl = document.getElementById('cost-' + mesa.id);
+                        if (costoEl) {
+                            costoEl.textContent = '$' + costo.toFixed(2);
+                        }
+                    }
+                });
+            }
+
+            if (mesas.length > 0) {
+                actualizar();
+                setInterval(actualizar, 1000);
+            }
+
+            var btnNuevo = document.getElementById('btn-nuevo-juego');
+            var modal = document.getElementById('modal-nuevo-juego');
+            if (btnNuevo && modal) {
+                btnNuevo.addEventListener('click', function () {
+                    modal.style.display = 'block';
+                });
+                var closeBtn = modal.querySelector('.close');
+                if (closeBtn) {
+                    closeBtn.addEventListener('click', function () {
+                        modal.style.display = 'none';
+                    });
+                }
+                window.addEventListener('click', function (e) {
+                    if (e.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>

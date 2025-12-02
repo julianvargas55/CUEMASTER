@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Club de Juegos y Billar</title>
+    <link rel="stylesheet" th:href="@{/assets/css/usuario.css}"> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        /* Estilos para mensajes */
+        .mensaje-exito {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border: 1px solid #c3e6cb;
+            text-align: center;
+        }
+        
+        .mensaje-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border: 1px solid #f5c6cb;
+            text-align: center;
+        }
+
+        /* Estilos para contenedor de imágenes de juegos */
+        .game-cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 20px 0;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, #111827 0%, #020617 100%);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            color: #e5e7eb;
+        }
+
+        .game-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 40px rgba(15,23,42,0.85);
+            border-color: rgba(148, 163, 184, 0.6);
+        }
+
+        .game-card h3 {
+            background: transparent;
+            color: #f9fafb;
+            margin: 0;
+            padding: 18px 20px 12px 20px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.45);
+        }
+
+        .game-image-container {
+            width: 100%;
+            height: 250px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            position: relative;
+        }
+
+        .game-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            transition: transform 0.3s ease;
+        }
+
+        .game-card:hover .game-image-container img {
+            transform: scale(1.05);
+        }
+
+        .game-card p {
+            padding: 20px;
+            margin: 0;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+        }
+
+        .game-card a {
+            display: block;
+            background: linear-gradient(135deg, #00a800, #007a00);
+            color: white;
+            text-align: center;
+            padding: 12px 20px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 0 20px 20px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 255, 0, 0.3);
+        }
+
+        .game-card a:hover {
+            background: linear-gradient(135deg, #00c200, #009900);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 200, 0, 0.3);
+        }
+
+        /* Estilos para redes sociales - Iconos pequeños y fáciles */
+        .social-media-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .social-media-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .social-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .social-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .social-link i {
+            font-size: 1.1rem;
+        }
+
+        .social-link span {
+            font-size: 0.85rem;
+        }
+
+        /* Colores específicos para cada red social */
+        .social-link.facebook {
+            background: linear-gradient(135deg, #1877F2, #42A5F5);
+        }
+
+        .social-link.facebook:hover {
+            background: linear-gradient(135deg, #1565C0, #1976D2);
+        }
+
+        .social-link.instagram {
+            background: linear-gradient(135deg, #E4405F, #F77737, #FCAF45);
+        }
+
+        .social-link.instagram:hover {
+            background: linear-gradient(135deg, #C13584, #E1306C, #FD1D1D);
+        }
+
+        .social-link.tiktok {
+            background: linear-gradient(135deg, #000000, #FE2C55);
+        }
+
+        .social-link.tiktok:hover {
+            background: linear-gradient(135deg, #333333, #FF0050);
+        }
+
+        .social-link.whatsapp {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+        }
+
+        .social-link.whatsapp:hover {
+            background: linear-gradient(135deg, #1DA851, #0F6B5F);
+        }
+
+        /* Responsive para redes sociales */
+        @media (max-width: 768px) {
+            .social-links {
+                gap: 10px;
+            }
+            
+            .social-link {
+                padding: 6px 10px;
+                font-size: 0.8rem;
+            }
+            
+            .social-link i {
+                font-size: 1rem;
+            }
+            
+            .social-link span {
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Mejoras para el carrito */
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-item button {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        /* Encabezado del panel de pedidos */
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 18px;
+            background: #111827;
+            border-radius: 16px 16px 0 0;
+            border-bottom: 1px solid rgba(75,85,99,0.6);
+        }
+
+        .panel-title {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #22c55e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-title i {
+            color: #22c55e;
+        }
+
+        .panel-header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+
+        .user-welcome {
+            color: #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .user-welcome strong {
+            color: #f9fafb;
+        }
+
+        .my-orders-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(79,70,229,0.18);
+            color: #c4b5fd;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid rgba(129,140,248,0.6);
+            transition: all 0.2s ease;
+        }
+
+        .my-orders-btn i {
+            font-size: 0.9rem;
+        }
+
+        .my-orders-btn:hover {
+            background: linear-gradient(135deg,#6366f1,#a855f7);
+            color: #f9fafb;
+            box-shadow: 0 4px 12px rgba(79,70,229,0.4);
+            transform: translateY(-1px);
+        }
+
+        .logout-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: linear-gradient(135deg,#ef4444,#b91c1c);
+            color: #fef2f2;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            border: none;
+            box-shadow: 0 4px 12px rgba(220,38,38,0.5);
+            transition: all 0.2s ease;
+        }
+
+        .logout-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(220,38,38,0.6);
+        }
+
+        .logout-button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(220,38,38,0.6);
+        }
+
+        .button-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .add-to-cart-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            position: relative;
+        }
+
+        .add-to-cart-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+        }
+
+        .add-to-cart-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(40, 167, 69, 0.3);
+        }
+
+        .add-to-cart-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .add-to-cart-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .add-to-cart-btn.clicked {
+            animation: buttonPulse 0.3s ease;
+        }
+
+        @keyframes buttonPulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(0.95);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .button-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        /* Vista previa de la mesa seleccionada en juegos en vivo */
+        .mesa-preview {
+            margin-top: 10px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            background: #f9fafb;
+        }
+
+        .mesa-preview-image {
+            width: 100%;
+            height: 140px;
+            background: #e5e7eb;
+        }
+
+        .mesa-preview-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .mesa-preview-caption {
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            color: #4b5563;
+        }
+
+        .plus-icon {
+            background: #28a745;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .plus-icon:hover {
+            background: #218838;
+            transform: scale(1.1);
+        }
+
+        .plus-icon:active {
+            transform: scale(0.95);
+        }
+
+        .plus-icon .count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #dc3545;
+            color: white;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            font-size: 11px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .pay-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .pay-button:hover:not(:disabled) {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+        }
+
+        .pay-button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .add-acumulados-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            width: 100%;
+            font-size: 15px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .add-acumulados-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .add-acumulados-btn:active {
+            transform: translateY(0);
+        }
+
+        .pedido-historial {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .pedido-item {
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background: white;
+        }
+
+        .pedido-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+        }
+
+        .pedido-productos {
+            margin-top: 10px;
+            color: #666;
+        }
+
+        /* Nuevos estilos para la estructura de productos */
+        .products-container {
+            background: #000;
+            padding: 40px 60px;
+            border-radius: 15px;
+            margin: 30px -60px;
+            width: calc(100% + 120px);
+        }
+
+        .products-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .products-header h2 {
+            font-size: 1.8rem;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+
+        /* Consumos asociados a la mesa en uso */
+        .current-game-consumos {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed rgba(148,163,184,0.6);
+        }
+
+        .current-game-consumos-title {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            margin-bottom: 4px;
+        }
+
+        .current-game-consumos-list {
+            max-height: 120px;
+            overflow-y: auto;
+            font-size: 0.8rem;
+        }
+
+        .current-game-consumo-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 0;
+            color: #e5e7eb;
+        }
+
+        .current-game-consumo-item span:last-child {
+            font-weight: 600;
+        }
+
+        .filter-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: 2px solid #3498db;
+            background: white;
+            color: #3498db;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .tab-btn:hover {
+            background: #3498db;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .tab-btn.active {
+            background: #3498db;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .products-carousel-wrapper {
+            position: relative;
+            max-width: 1400px;
+            margin: 20px auto 0 auto;
+        }
+
+        .products-grid {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            scroll-behavior: smooth;
+        }
+
+        /* Ocultar barra de scroll horizontal */
+        .products-grid::-webkit-scrollbar {
+            height: 0;
+        }
+
+        .products-grid {
+            scrollbar-width: none; /* Firefox */
+        }
+
+        .products-grid::-webkit-scrollbar-thumb {
+            background: transparent;
+        }
+
+        /* Tarjetas de reservas */
+        .reservas-card {
+            background: linear-gradient(135deg, #064e3b 0%, #020617 100%);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            overflow: hidden;
+            border: 1px solid rgba(16,185,129,0.35);
+            color: #e5e7eb;
+        }
+
+        .reservas-header {
+            background: rgba(0,0,0,0.35);
+            padding: 14px 20px;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid rgba(16,185,129,0.5);
+        }
+
+        .reservas-header i {
+            color: #22c55e;
+        }
+
+        .reservas-body {
+            padding: 18px 20px 22px 20px;
+        }
+
+        .reservas-form label {
+            display: block;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+            color: #bbf7d0;
+        }
+
+        .reservas-form input,
+        .reservas-form select,
+        .reservas-form textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(148,163,184,0.6);
+            background: rgba(15,23,42,0.9);
+            color: #e5e7eb;
+            font-size: 0.9rem;
+        }
+
+        .reservas-form input:focus,
+        .reservas-form select:focus,
+        .reservas-form textarea:focus {
+            outline: none;
+            border-color: #22c55e;
+            box-shadow: 0 0 0 1px rgba(34,197,94,0.3);
+        }
+
+        .reservas-table th,
+        .reservas-table td {
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .reservas-table th {
+            text-align: left;
+            border-bottom: 1px solid rgba(148,163,184,0.5);
+            color: #bfdbfe;
+            font-weight: 600;
+        }
+
+        .reservas-table tbody tr:nth-child(even) {
+            background: rgba(15,23,42,0.5);
+        }
+
+        .reservas-table tbody tr:hover {
+            background: rgba(22,163,74,0.25);
+        }
+
+        /* Botón cancelar en reservas */
+        .reservas-table .btn-danger {
+            background: #dc2626;
+            border: none;
+            color: #fff;
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .reservas-table .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .carousel-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 20;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .carousel-arrow:hover {
+            background: rgba(0, 0, 0, 0.8);
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .carousel-arrow.left {
+            left: -20px;
+        }
+
+        .carousel-arrow.right {
+            right: -20px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            position: relative;
+            border: 1px solid #e9ecef;
+            display: flex;
+            flex-direction: column;
+            min-height: 320px;
+            height: 320px;
+            min-width: 320px;
+            flex-shrink: 0;
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 5px 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .badge-icon {
+            font-size: 14px;
+        }
+
+        .badge-text {
+            color: #666;
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .product-info {
+            padding: 14px 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-info h4 {
+            font-size: 1.1rem;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .product-description {
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 8px;
+            line-height: 1.3;
+            flex-grow: 1;
+        }
+
+        .product-price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .product-price {
+            font-size: 1.1rem;
+            color: #27ae60;
+            font-weight: 700;
+        }
+
+        .product-rating {
+            color: #f39c12;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .button-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        /* Animación para filtrado */
+        .product-card.hidden {
+            display: none;
+        }
+
+        .product-card.fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .live-game-card {
+            width: 100%;
+            margin: 20px auto 0 auto;
+        }
+
+        .live-game-card .product-info {
+            min-height: 0;
+        }
+
+        /* Widget de mesa en uso (Tiempo / Costo) */
+        .current-game-widget {
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: radial-gradient(circle at top left, rgba(56,189,248,0.18), transparent 55%),
+                        rgba(15,23,42,0.95);
+            border: 1px solid rgba(148,163,184,0.45);
+            box-shadow: 0 10px 25px rgba(15,23,42,0.9);
+            color: #e5e7eb;
+            font-size: 0.9rem;
+        }
+
+        .current-game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .current-game-title span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.95rem;
+        }
+
+        .current-game-title span::before {
+            content: '\1F3AE'; /* emoji control de juego */
+        }
+
+        .current-game-header span:last-child {
+            font-size: 0.85rem;
+            color: #a5b4fc;
+        }
+
+        .current-game-body {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: baseline;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .current-game-label {
+            color: #9ca3af;
+            font-weight: 500;
+            margin-right: 4px;
+        }
+
+        .current-game-value {
+            font-weight: 600;
+            color: #f9fafb;
+            margin-right: 10px;
+        }
+
+        .current-game-footer {
+            margin-top: 4px;
+        }
+
+        .current-game-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg,#f97316,#ea580c);
+            color: #fff7ed;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(234,88,12,0.55);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .current-game-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 22px rgba(234,88,12,0.65);
+        }
+
+        .current-game-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 6px 14px rgba(234,88,12,0.55);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .products-container {
+                padding: 24px 24px;
+                margin: 20px 0;
+                width: 100%;
+                border-radius: 12px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .products-grid {
+                gap: 12px;
+            }
+            
+            .filter-tabs {
+                gap: 8px;
+            }
+            
+            .tab-btn {
+                padding: 8px 16px;
+                font-size: 13px;
+            }
+
+            .live-game-card {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .products-grid {
+                gap: 10px;
+            }
+            
+            .product-card {
+                min-width: 280px;
+            }
+            
+            .products-header h2 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- Mensajes de éxito/error -->
+    <div th:if="${exito}" class="mensaje-exito">
+        <p th:text="${exito}"></p>
+    </div>
+    <div th:if="${error}" class="mensaje-error">
+        <p th:text="${error}"></p>
+    </div>
+
+    <section class="hero-carousel">
+        <div class="carousel-content">
+            <h2>¡Tu Club de Juegos y Diversión!</h2>
+            <p>CueMaster's JJ</p>
+        </div>
+    </section>
+    
+    <nav class="navbar-games">
+        <div class="navbar-left-buttons">
+             <button onclick="document.getElementById('games-section').scrollIntoView({ behavior: 'smooth' });">
+                <i class="fas fa-bowling-ball"></i> Informacion Juegos
+            </button>
+            <button onclick="document.getElementById('food-beverages-section').scrollIntoView({ behavior: 'smooth' });">
+                <i class="fas fa-utensils"></i> Alimentos
+            </button>
+            <button onclick="document.getElementById('about-us-section').scrollIntoView({ behavior: 'smooth' });">
+                <i class="fas fa-info-circle"></i> Acerca de Nosotros
+            </button>
+            <button onclick="document.getElementById('food-beverages-section').scrollIntoView({ behavior: 'smooth' });">
+                <i class="fas fa-list-alt"></i> Mis Pedidos
+            </button>
+            <button onclick="document.getElementById('reservas-section').scrollIntoView({ behavior: 'smooth' });">
+                <i class="fas fa-calendar-alt"></i> Reservas
+            </button>
+        </div>
+
+        <div class="navbar-user" th:if="${session.usuario != null}">
+            <a th:href="@{/usuario/perfil}" class="navbar-user-link">
+                <div class="navbar-avatar">
+                    <img th:if="${session.usuario.fotoPerfil != null}" th:src="${session.usuario.fotoPerfil}" alt="Avatar">
+                    <img th:if="${session.usuario.fotoPerfil == null}" th:src="@{/assets/images/avatar.png}" alt="Avatar">
+                </div>
+                <span class="navbar-user-name">
+                    <span th:text="${session.usuario.nombre}">Usuario</span>
+                    <span th:if="${session.usuario.tipoCliente != null and #strings.equalsIgnoreCase(session.usuario.tipoCliente, 'VIP')}"
+                          class="benefit-badge benefit-badge-vip">
+                        <i class="fas fa-crown"></i>
+                        <span>VIP</span>
+                    </span>
+                    <span th:if="${session.usuario.tipoCliente != null and #strings.equalsIgnoreCase(session.usuario.tipoCliente, 'PREMIUM')}"
+                          class="benefit-badge benefit-badge-premium">
+                        <i class="fas fa-star"></i>
+                        <span>PREMIUM</span>
+                    </span>
+                    <span th:if="${session.usuario.tipoCliente != null and #strings.equalsIgnoreCase(session.usuario.tipoCliente, 'ELITE')}"
+                          class="benefit-badge benefit-badge-elite">
+                        <i class="fas fa-gem"></i>
+                        <span>ELITE</span>
+                    </span>
+					
+					<a href="/logout" class="logout-button">Cerrar Sesión</a>
+                </span>
+            </a>
+        </div>
+    </nav>
+
+    <section class="games-info" id="games-section">
+        <h2>Conoce Nuestros Deportes Tradicionales</h2>
+        <div class="game-cards-container">
+            
+            <div class="game-card">
+                <h3>Tejo <i class="fas fa-fire"></i></h3>
+                <div class="game-image-container">
+                    <img th:src="@{/assets/imagenes/Tejo-Bogota.jpg}" 
+                         alt="Tejo - Deporte Nacional de Colombia" 
+                         onerror="this.src='https://via.placeholder.com/400x250?text=Tejo'">
+                </div>
+                <p>El **Tejo** (o Turmequé) es el deporte nacional de Colombia. Consiste en lanzar 
+					un disco metálico (tejo) para explotar pequeñas mechas (mechas) que contienen pólvora.
+					 ¡Un juego explosivo y divertido!</p>
+					 
+            </div>
+            
+            <div class="game-card">
+                <h3>Billar <i class="fas fa-billiard"></i></h3>
+                <div class="game-image-container">
+                    <img th:src="@{/assets/imagenes/chico-tiro-medio-traje-jugando-juego_23-2148299245.jpg}" 
+                         alt="Billar - Juego de Precisión" 
+                         onerror="this.src='https://via.placeholder.com/400x250?text=Billar'">
+                </div>
+                <p>El **Billar** es un clásico atemporal. Ofrecemos mesas de Pool (Bola 8) y Billar a Tres Bandas.
+					 Perfecciona tu puntería y disfruta de una buena partida con amigos.</p>
+					 
+            </div>
+            
+            <div class="game-card">
+                <h3>Bolirana <i class="fas fa-bullseye"></i></h3>
+                <div class="game-image-container">
+                    <img th:src="@{/assets/imagenes/images.jpg}" 
+                         alt="Bolirana - Juego de Precisión" 
+                         onerror="this.src='https://via.placeholder.com/400x250?text=Bolirana'">
+                </div>
+                <p>La **Bolirana** es un juego tradicional donde se lanzan pequeñas bolas metálicas
+					 para que caigan en los orificios numerados de una mesa inclinada (rana). Es un juego d
+					 e precisión, suerte y mucha emoción.</p>
+					 
+            </div>
+        </div>
+    </section>
+    
+    <hr>
+
+    <main class="user-panel-container" id="food-beverages-section">
+        <header class="panel-header">
+            <h1 class="panel-title">Panel de pedidos <i class="fas fa-shopping-cart"></i></h1>
+            <div class="user-info">
+                <span class="user-welcome" th:if="${session.usuario != null}">
+                    Bienvenido,
+                    <strong th:text="${session.usuario.nombre}">Usuario</strong>
+                    <span th:if="${session.usuario.tipoCliente != null and #strings.equalsIgnoreCase(session.usuario.tipoCliente, 'VIP')}"
+                          class="benefit-badge benefit-badge-vip">
+                        <i class="fas fa-crown"></i>
+                        <span>VIP</span>
+                    </span>
+                    <span th:if="${session.usuario.tipoCliente != null and #strings.equalsIgnoreCase(session.usuario.tipoCliente, 'PREMIUM')}"
+                          class="benefit-badge benefit-badge-premium">
+                        <i class="fas fa-star"></i>
+                        <span>PREMIUM</span>
+                    </span>
+                    <span th:if="${session.usuario.tipoCliente != null and #strings.equalsIgnoreCase(session.usuario.tipoCliente, 'ELITE')}"
+                          class="benefit-badge benefit-badge-elite">
+                        <i class="fas fa-gem"></i>
+                        <span>ELITE</span>
+                    </span>
+                </span>
+                <a th:href="@{/usuario/perfil}" class="my-orders-btn">
+                    <i class="fas fa-user-circle"></i> Mi Perfil
+                </a>
+                <a th:href="@{/usuario/mis-pedidos}" class="my-orders-btn">
+                    <i class="fas fa-list-alt"></i> Mis Pedidos
+                </a>
+              
+            </div>
+        </header>
+
+        <section class="content-container">
+            <div class="products-container">
+                <header class="products-header">
+                    <h2>Menú Digital <i class="fas fa-utensils"></i></h2>
+                    <div class="filter-tabs">
+                        <button class="tab-btn active" data-category="food">
+                            🍔 Alimentos
+                        </button>
+                        <button class="tab-btn" data-category="drinks">
+                            🍹 Bebidas
+                        </button>
+                        <button class="tab-btn" data-category="games">
+                            🎮 Juegos
+                        </button>
+                    </div>
+                </header>
+
+                <div class="products-carousel-wrapper">
+                    <button type="button" class="carousel-arrow left" onclick="moverCarrusel(-1)">
+                        &#9664;
+                    </button>
+                    <div class="products-grid" id="products-grid">
+                    <!-- Solicitud de mesa en tiempo real como producto de categoría juegos -->
+                    <div class="product-card category-games" data-category="games">
+                        <div class="product-badge">
+                            <span class="badge-icon">🎮</span>
+                            <span class="badge-text">Juegos en Vivo</span>
+                        </div>
+                        <div class="product-info">
+                            <h4>Solicitar Mesa en Tiempo Real</h4>
+                            <p class="product-description">
+                                Elige el tipo de juego y una mesa disponible para jugar de inmediato.
+                            </p>
+                            <form th:action="@{/usuario/juegos/solicitar-mesa}" method="post" style="display:flex; flex-direction:column; gap:8px;">
+                                <div>
+                                    <label style="font-size:0.85rem; color:#111827;">Tipo de Juego</label>
+                                    <select name="tipoServicio" id="tipo-servicio-juego" class="form-control" required>
+                                        <option value="BILLAR">Billar</option>
+                                        <option value="BOLIRANA">Bolirana</option>
+                                        <option value="TEJO">Tejo</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="font-size:0.85rem; color:#111827;">Mesa Disponible</label>
+                                    <select name="mesaId" id="mesa-juego-select" class="form-control" required>
+                                        <option value="">Seleccione una mesa</option>
+                                        <option th:each="mesa : ${mesasJuegos}"
+                                                th:value="${mesa.id}"
+                                                th:attr="data-tipo=${mesa.tipo}"
+                                                th:text="${mesa.tipo + ' - Mesa #' + (mesa.numero != null ? mesa.numero : mesa.id)}">
+                                            Mesa
+                                        </option>
+                                    </select>
+                                    <small style="font-size:0.75rem; color:#6b7280;" th:if="${#lists.isEmpty(mesasJuegos)}">
+                                        En este momento no hay mesas disponibles. Consulta con el administrador.
+                                    </small>
+
+                                    <div class="mesa-preview">
+                                        <div class="mesa-preview-image">
+                                            <img id="mesa-preview-img"
+                                                 src="/assets/imagenes/mesas.jpg"
+                                                 alt="Vista previa de la mesa seleccionada"
+                                                 onerror="this.src='https://via.placeholder.com/400x200?text=Mesa';">
+                                        </div>
+                                        <div class="mesa-preview-caption" id="mesa-preview-text">
+                                            Selecciona un tipo de juego y una mesa para ver la imagen.
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="button-container">
+                                    <button type="submit" class="add-to-cart-btn" style="width:100%;">
+                                        Solicitar Mesa Ahora
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Productos dinámicos agregados por el administrador -->
+                    <div class="product-card fade-in"
+                         th:each="prod : ${productos}"
+                         th:classappend="' category-' + (prod.categoria != null ? prod.categoria : 'otros')"
+                         th:attr="data-category=${prod.categoria != null ? prod.categoria : 'otros'}">
+                        <div class="product-badge">
+                            <span class="badge-icon"
+                                  th:text="${prod.categoria} == 'drinks' ? '🥤' : (${prod.categoria} == 'games' ? '🎮' : '🍔')">🍔</span>
+                            <span class="badge-text" th:text="${prod.categoria != null ? prod.categoria : 'Producto'}">Producto</span>
+                        </div>
+                        <img th:if="${prod.imagen != null}" th:src="@{'/uploads/productos/' + ${prod.imagen}}" alt="Producto"
+                             onerror="this.src='https://picsum.photos/seed/producto/400/300.jpg'">
+                        <img th:if="${prod.imagen == null}" src="https://picsum.photos/seed/prod/400/300" alt="Producto"
+                             onerror="this.src='https://picsum.photos/seed/producto/400/300.jpg'">
+                        <div class="product-info">
+                            <h4 th:text="${prod.nombre}">Nombre producto</h4>
+                            <p class="product-description"
+                               th:text="${prod.descripcion != null ? prod.descripcion : 'Sin descripción'}">Descripción</p>
+                            <div class="product-price-row">
+                                <span class="product-price"
+                                      th:text="${'$' + #numbers.formatDecimal(prod.precio, 1, 2)}">$0.00</span>
+                                <span class="product-rating"
+                                      th:text="${'Stock: ' + (prod.stock != null ? prod.stock : 0)}">Stock</span>
+                            </div>
+                            <div class="button-container">
+                                <span class="plus-icon"
+                                      onclick="acumularProductoDesdeElemento(this)"
+                                      th:attr="data-nombre=${prod.nombre}, data-precio=${prod.precio}">
+                                    +
+                                    <span class="count" th:id="${'count-' + prod.nombre}">0</span>
+                                </span>
+                                <button class="add-to-cart-btn"
+                                        onclick="agregarAlCarritoDesdeElemento(this)"
+                                        th:attr="data-nombre=${prod.nombre}, data-precio=${prod.precio}">
+                                    Agregar al Carrito
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                    <button type="button" class="carousel-arrow right" onclick="moverCarrusel(1)">
+                        &#9654;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Tu Pedido movida abajo -->
+        <div class="order-section">
+            <div class="current-game-widget"
+                 th:if="${mesaEnUso != null}"
+                 th:attr="data-mesa-id=${mesaEnUso.id}, data-inicio-uso=${mesaEnUso.inicioUso}, data-tipo=${mesaEnUso.tipo}, data-precio-hora=${precioMesaHora}">
+                <div class="current-game-header">
+                    <div class="current-game-title">
+                        <span>🎮 Mesa en uso</span>
+                    </div>
+                    <span th:text="${mesaEnUso.tipo + ' #' + (mesaEnUso.numero != null ? mesaEnUso.numero : mesaEnUso.id)}">BILLAR #1</span>
+                </div>
+                <div class="current-game-body">
+                    <span class="current-game-label">Tiempo:</span>
+                    <span class="current-game-value" id="user-game-time">00:00:00</span>
+                    <span class="current-game-label">Costo aprox.:</span>
+                    <span class="current-game-value" id="user-game-cost">$0.00</span>
+                </div>
+                <div class="current-game-footer">
+                    <button type="button" class="current-game-btn" onclick="finalizarJuegoYAgregarAlCarrito()">
+                        <i class="fas fa-stopwatch"></i>
+                        <span>Finalizar juego y enviar al carrito</span>
+                    </button>
+                </div>
+                <div class="current-game-consumos" id="current-game-consumos" style="display:none;">
+                    <div class="current-game-consumos-title">Consumos durante esta mesa:</div>
+                    <div class="current-game-consumos-list" id="current-game-consumos-list"></div>
+                </div>
+            </div>
+            <h2>Tu Pedido <i class="fas fa-shopping-cart"></i></h2>
+            
+            <button class="add-acumulados-btn" onclick="agregarAcumuladosAlCarrito()">
+                🛒 Agregar Acumulados al Carrito
+            </button>
+            
+            <div class="order-list" id="order-list">
+                <p style="text-align: center; color: #777;">Aún no hay ítems en tu pedido.</p>
+            </div>
+            <div class="order-summary">
+                <span><strong>Total:</strong></span>
+                <span class="total-price"><strong>$0.00</strong></span>
+            </div>
+            <button class="pay-button" id="pay-button" disabled onclick="procesarPedido()">
+                <i class="fas fa-credit-card"></i> Realiza Pedido
+            </button>
+            <form th:action="@{/usuario/procesar-pedido}" method="post" id="order-form">
+                <input type="hidden" name="pedidoData" id="pedido-data">
+            </form>
+        </div>
+    </section>
+    </main>
+
+    <!-- Sección Mis Reservas dentro del panel de usuario -->
+    <section class="games-info" id="reservas-section" style="margin-top: 40px;">
+        <h2>Mis Reservas <i class="fas fa-calendar-alt"></i></h2>
+        <div class="game-cards-container">
+            <!-- Formulario de Reserva -->
+            <div class="reservas-card">
+                <div class="reservas-header">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Crear Reserva</span>
+                </div>
+                <div class="reservas-body">
+                    <form th:action="@{/usuario/reservas/crear}" method="post" class="reservas-form">
+                        <div style="margin-bottom: 12px;">
+                            <label>Tipo de Servicio</label>
+                            <select name="tipoServicio" required>
+                                <option value="BILLAR">Mesa de Billar</option>
+                                <option value="BOLIRANA">Bolirana</option>
+                                <option value="TEJO">Cancha de Tejo</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+                            <div style="flex: 1;">
+                                <label>Fecha</label>
+                                <input type="date" name="fecha" required>
+                            </div>
+                            <div style="flex: 1;">
+                                <label>Hora</label>
+                                <input type="time" name="hora" required>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <label>Número de Personas</label>
+                            <input type="number" name="numPersonas" min="1" max="12" value="2" required>
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <label>Comentario (opcional)</label>
+                            <textarea name="comentario" rows="2"></textarea>
+                        </div>
+                        <button type="submit" class="add-acumulados-btn" style="margin-top: 4px;">
+                            <i class="fas fa-calendar-check"></i> Reservar
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Lista de Reservas del Usuario -->
+            <div class="reservas-card">
+                <div class="reservas-header">
+                    <i class="fas fa-list"></i>
+                    <span>Historial de Reservas</span>
+                </div>
+                <div class="reservas-body">
+                    <table class="data-table reservas-table">
+                        <thead>
+                            <tr>
+                                <th>Servicio</th>
+                                <th>Fecha</th>
+                                <th>Hora</th>
+                                <th>Personas</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${reservasUsuario == null or #lists.isEmpty(reservasUsuario)}">
+                                <td colspan="6" style="text-align:center; padding: 16px; color:#cbd5f5;">Aún no has creado reservas.</td>
+                            </tr>
+                            <tr th:each="reserva : ${reservasUsuario}" th:if="${reservasUsuario != null and not #lists.isEmpty(reservasUsuario)}">
+                                <td th:text="${reserva.tipoServicio}">BILLAR</td>
+                                <td th:text="${reserva.fechaReserva != null ? #temporals.format(reserva.fechaReserva, 'dd/MM/yyyy') : 'N/A'}">01/01/2025</td>
+                                <td th:text="${reserva.fechaReserva != null ? #temporals.format(reserva.fechaReserva, 'HH:mm') : 'N/A'}">18:00</td>
+                                <td th:text="${reserva.numPersonas}">2</td>
+                                <td>
+                                    <span class="status-badge"
+                                          th:classappend="${reserva.estado == 'CONFIRMADA' ? ' confirmed' : (reserva.estado == 'CANCELADA' ? ' cancelled' : ' pending')}"
+                                          th:text="${reserva.estado}">PENDIENTE</span>
+                                </td>
+                                <td>
+                                    <form th:action="@{'/usuario/reservas/' + ${reserva.id} + '/cancelar'}" method="post"
+                                          th:if="${reserva.estado != 'CANCELADA'}">
+                                        <button type="submit" class="btn btn-danger" style="padding:4px 10px; font-size:0.75rem;">
+                                            <i class="fas fa-times"></i> Cancelar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <h4><i class="fas fa-map-marker-alt"></i> Ubicación</h4>
+                    <p>Calle Ficticia #123, Ciudad de la Diversión</p>
+                </div>
+                <div class="info-item">
+                    <h4><i class="fas fa-clock"></i> Horario</h4>
+                    <p>Mar. - Dom.: 4:00 PM - 1:00 AM</p>
+                </div>
+                <div class="info-item">
+                    <h4><i class="fas fa-phone-alt"></i> Contacto</h4>
+                    <p>(+57) 300 123 4567</p>
+                </div>
+            </div>
+
+            <!-- Redes Sociales -->
+            <div class="social-media-section">
+                <h3><i class="fas fa-share-alt"></i> Síguenos en Redes Sociales</h3>
+                <div class="social-links">
+                    <a href="https://www.facebook.com/billarjj" target="_blank" class="social-link facebook">
+                        <i class="fab fa-facebook-f"></i>
+                        <span>Facebook</span>
+                    </a>
+                    <a href="https://www.instagram.com/billarjj" target="_blank" class="social-link instagram">
+                        <i class="fab fa-instagram"></i>
+                        <span>Instagram</span>
+                    </a>
+                    <a href="https://www.tiktok.com/@billarjj" target="_blank" class="social-link tiktok">
+                        <i class="fab fa-tiktok"></i>
+                        <span>TikTok</span>
+                    </a>
+                    <a href="https://wa.me/573001234567" target="_blank" class="social-link whatsapp">
+                        <i class="fab fa-whatsapp"></i>
+                        <span>WhatsApp</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        let carrito = [];
+        let total = 0;
+
+        // Contador para productos acumulados
+        let acumuladores = {};
+
+        // Mapa dinámico de precios por nombre de producto, alimentado al acumular
+        let preciosProductos = {};
+
+        // Consumos asociados a la mesa en uso
+        let consumosMesa = [];
+
+        function hayMesaEnUso() {
+            return document.querySelector('.current-game-widget') !== null;
+        }
+
+        function actualizarConsumosMesaUI() {
+            const cont = document.getElementById('current-game-consumos');
+            const lista = document.getElementById('current-game-consumos-list');
+            if (!cont || !lista) return;
+
+            if (consumosMesa.length === 0) {
+                cont.style.display = 'none';
+                lista.innerHTML = '';
+                return;
+            }
+
+            cont.style.display = 'block';
+            lista.innerHTML = '';
+            consumosMesa.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'current-game-consumo-item';
+                div.innerHTML = `<span>${item.nombre}</span><span>$${item.precio.toFixed(2)}</span>`;
+                lista.appendChild(div);
+            });
+        }
+
+        function acumularProducto(nombre, precio) {
+            // Reproducir sonido de clic
+            playClickSound();
+            
+            // Inicializar contador y precio si no existen
+            if (!acumuladores[nombre]) {
+                acumuladores[nombre] = 0;
+            }
+            if (!preciosProductos[nombre]) {
+                preciosProductos[nombre] = precio;
+            }
+            
+            // Incrementar contador
+            acumuladores[nombre]++;
+            
+            // Actualizar contador visual
+            const countElement = document.getElementById(`count-${nombre}`);
+            if (countElement) {
+                countElement.textContent = acumuladores[nombre];
+                countElement.style.display = 'flex';
+                
+                // Animación del contador
+                countElement.style.transform = 'scale(1.3)';
+                setTimeout(() => {
+                    countElement.style.transform = 'scale(1)';
+                }, 200);
+            }
+            
+            // Animación del ícono +
+            event.target.closest('.plus-icon').style.transform = 'scale(0.8)';
+            setTimeout(() => {
+                event.target.closest('.plus-icon').style.transform = 'scale(1)';
+            }, 150);
+            
+            // Mostrar notificación
+            mostrarNotificacion(`➕ ${nombre} acumulado (${acumuladores[nombre]})`);
+        }
+
+        function agregarAlCarrito(nombre, precio) {
+            // Reproducir sonido de clic
+            playClickSound();
+            
+            // Agregar animación al botón
+            if (event && event.target) {
+                event.target.classList.add('clicked');
+                setTimeout(() => {
+                    event.target.classList.remove('clicked');
+                }, 300);
+
+                // También animar el ícono + si se hizo clic en él
+                const plusIcon = event.target.closest('.button-container')?.querySelector('.plus-icon');
+                if (plusIcon) {
+                    plusIcon.style.transform = 'scale(0.8)';
+                    setTimeout(() => {
+                        plusIcon.style.transform = 'scale(1)';
+                    }, 150);
+                }
+            }
+
+            // Si hay mesa en uso, acumular como consumo de la mesa
+            if (hayMesaEnUso()) {
+                consumosMesa.push({ nombre: nombre, precio: precio });
+                actualizarConsumosMesaUI();
+                mostrarNotificacion(`🍽️ ${nombre} agregado a los consumos de la mesa`);
+                return;
+            }
+
+            // Si no hay mesa en uso, va directo al carrito
+            carrito.push({ nombre: nombre, precio: precio });
+            total += precio;
+            actualizarCarrito();
+            mostrarNotificacion(`✅ ${nombre} agregado al carrito`);
+        }
+
+        function agregarAcumuladosAlCarrito() {
+            let agregados = false;
+            
+            for (const [nombre, cantidad] of Object.entries(acumuladores)) {
+                if (cantidad > 0) {
+                    // Tomar el precio del mapa dinámico
+                    const precio = preciosProductos[nombre] || 0;
+                    const precioTotal = precio * cantidad;
+
+                    if (hayMesaEnUso()) {
+                        // Agregar a consumos de la mesa
+                        consumosMesa.push({ nombre: `${nombre} ${cantidad}+`, precio: precioTotal });
+                        actualizarConsumosMesaUI();
+                    } else {
+                        // Agregar como un solo item con cantidad al carrito
+                        carrito.push({ 
+                            nombre: nombre, 
+                            precio: precioTotal,
+                            cantidad: cantidad,
+                            esAcumulado: true
+                        });
+                        total += precioTotal;
+                    }
+                    
+                    // Resetear contador
+                    acumuladores[nombre] = 0;
+                    
+                    // Actualizar contador visual
+                    const countElement = document.getElementById(`count-${nombre}`);
+                    if (countElement) {
+                        countElement.textContent = '0';
+                        countElement.style.display = 'none';
+                    }
+                    
+                    agregados = true;
+                }
+            }
+            
+            if (agregados) {
+                if (!hayMesaEnUso()) {
+                    actualizarCarrito();
+                }
+                mostrarNotificacion('🛒 Todos los productos acumulados fueron agregados');
+            } else {
+                mostrarNotificacion('⚠️ No hay productos acumulados');
+            }
+        }
+
+        function eliminarDelCarrito(index) {
+            total -= carrito[index].precio;
+            const productoEliminado = carrito[index].nombre;
+            carrito.splice(index, 1);
+            actualizarCarrito();
+            
+            // Mostrar notificación
+            mostrarNotificacion(`❌ ${productoEliminado} eliminado del carrito`);
+        }
+
+        function actualizarCarrito() {
+            const orderList = document.getElementById('order-list');
+            const totalPrice = document.querySelector('.total-price');
+            const payButton = document.getElementById('pay-button');
+            
+            if (carrito.length === 0) {
+                orderList.innerHTML = '<p style="text-align: center; color: #777;">Aún no hay ítems en tu pedido.</p>';
+                payButton.disabled = true;
+            } else {
+                orderList.innerHTML = '';
+                carrito.forEach((item, index) => {
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'order-item';
+                    
+                    // Mostrar cantidad si es un producto acumulado
+                    const displayNombre = item.esAcumulado ? `${item.nombre} ${item.cantidad}+` : item.nombre;
+                    
+                    itemElement.innerHTML = `
+                        <span>${displayNombre}</span>
+                        <span>$${item.precio.toFixed(2)}</span>
+                        <button onclick="eliminarDelCarrito(${index})" title="Eliminar">❌</button>
+                    `;
+                    orderList.appendChild(itemElement);
+                });
+                payButton.disabled = false;
+            }
+            
+            totalPrice.innerHTML = `<strong>$${total.toFixed(2)}</strong>`;
+        }
+
+        function procesarPedido() {
+            if (carrito.length === 0) {
+                alert('El carrito está vacío');
+                return;
+            }
+            
+            if (confirm(`¿Confirmar pedido por $${total.toFixed(2)}?\n\nTotal de productos: ${carrito.length}`)) {
+                // Preparar datos para enviar
+                const pedidoData = {
+                    productos: carrito,
+                    total: total,
+                    timestamp: new Date().toISOString()
+                };
+                
+                document.getElementById('pedido-data').value = JSON.stringify(pedidoData);
+                document.getElementById('order-form').submit();
+            }
+        }
+
+        function mostrarNotificacion(mensaje) {
+            // Crear notificación temporal
+            const notificacion = document.createElement('div');
+            notificacion.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #28a745;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 5px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                z-index: 1000;
+                font-weight: bold;
+                animation: slideIn 0.3s ease-out;
+            `;
+            notificacion.textContent = mensaje;
+            
+            document.body.appendChild(notificacion);
+            
+            // Remover después de 3 segundos
+            setTimeout(() => {
+                notificacion.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => {
+                    document.body.removeChild(notificacion);
+                }, 300);
+            }, 3000);
+        }
+
+        // Estilos para animaciones
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Limpiar mensajes después de 5 segundos
+        setTimeout(() => {
+            const mensajes = document.querySelectorAll('.mensaje-exito, .mensaje-error');
+            mensajes.forEach(msg => {
+                msg.style.opacity = '0';
+                msg.style.transition = 'opacity 0.5s';
+                setTimeout(() => msg.remove(), 500);
+            });
+        }, 5000);
+
+        // Redirección de logout al login
+        document.addEventListener('DOMContentLoaded', function() {
+            const logoutBtn = document.querySelector('.logout-button');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    // Limpiar datos de sesión locales antes del logout
+                    localStorage.clear();
+                    sessionStorage.clear();
+                    // Dejar que el enlace funcione normalmente
+                });
+            }
+        });
+        
+        // Función para reproducir sonido de clic
+        function playClickSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(600, audioContext.currentTime + 0.1);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+
+        // Funcionalidad de filtros de categorías (solo productos del carrusel)
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const productGrid = document.getElementById('products-grid');
+            if (!productGrid) return;
+
+            // Solo tarjetas de productos dentro del carrusel (tienen data-category)
+            const productCards = productGrid.querySelectorAll('.product-card');
+
+            // Mostrar solo ALIMENTOS por defecto
+            productCards.forEach(card => {
+                const cardCategory = card.getAttribute('data-category');
+                if (cardCategory === 'food') {
+                    card.classList.remove('hidden');
+                    card.classList.add('fade-in');
+                } else {
+                    card.classList.add('hidden');
+                    card.classList.remove('fade-in');
+                }
+            });
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remover clase active de todos los botones
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    // Agregar clase active al botón clickeado
+                    this.classList.add('active');
+
+                    const selectedCategory = this.getAttribute('data-category');
+
+                    // Filtrar productos
+                    productCards.forEach(card => {
+                        const cardCategory = card.getAttribute('data-category');
+                        if (cardCategory === selectedCategory) {
+                            card.classList.remove('hidden');
+                            card.classList.add('fade-in');
+                        } else {
+                            card.classList.add('hidden');
+                            card.classList.remove('fade-in');
+                        }
+                    });
+                });
+            });
+        });
+
+        // Helpers para productos dinámicos usando data-attributes
+        function acumularProductoDesdeElemento(elemento) {
+            const nombre = elemento.getAttribute('data-nombre');
+            const precio = parseFloat(elemento.getAttribute('data-precio')) || 0;
+            if (!nombre) return;
+            acumularProducto(nombre, precio);
+        }
+
+        function agregarAlCarritoDesdeElemento(elemento) {
+            const nombre = elemento.getAttribute('data-nombre');
+            const precio = parseFloat(elemento.getAttribute('data-precio')) || 0;
+            if (!nombre) return;
+            agregarAlCarrito(nombre, precio);
+        }
+
+        // Movimiento del carrusel con flechas
+        function moverCarrusel(direccion) {
+            const grid = document.getElementById('products-grid');
+            if (!grid) return;
+
+            // Desplazamiento proporcional al ancho visible
+            const anchoVisible = grid.clientWidth;
+            const desplazamiento = anchoVisible * 0.8; // mueve casi una "pantalla" de productos
+
+            grid.scrollBy({
+                left: direccion * desplazamiento,
+                behavior: 'smooth'
+            });
+        }
+
+        // Filtrar mesas de juegos por tipo seleccionado y actualizar vista previa
+        document.addEventListener('DOMContentLoaded', function() {
+            var tipoSelectJuego = document.getElementById('tipo-servicio-juego');
+            var mesaSelectJuego = document.getElementById('mesa-juego-select');
+            var previewImg = document.getElementById('mesa-preview-img');
+            var previewText = document.getElementById('mesa-preview-text');
+            if (!tipoSelectJuego || !mesaSelectJuego) return;
+
+            function obtenerImagenMesaPorTipo(tipo) {
+                if (tipo === 'BOLIRANA') return '/assets/imagenes/images.jpg';
+                if (tipo === 'TEJO') return '/assets/imagenes/Tejo-Bogota.jpg';
+                return '/assets/imagenes/mesas.jpg';
+            }
+
+            function actualizarVistaPreviaMesa() {
+                if (!previewImg) return;
+                var tipo = tipoSelectJuego.value;
+                previewImg.src = obtenerImagenMesaPorTipo(tipo);
+
+                if (previewText) {
+                    var texto = 'Selecciona una mesa disponible para ver su imagen.';
+                    var optSel = mesaSelectJuego.options[mesaSelectJuego.selectedIndex];
+                    if (optSel && optSel.value) {
+                        texto = optSel.textContent.trim();
+                    }
+                    previewText.textContent = texto;
+                }
+            }
+
+            function filtrarMesasJuegoPorTipo() {
+                var tipo = tipoSelectJuego.value;
+                var opciones = mesaSelectJuego.options;
+                mesaSelectJuego.value = '';
+
+                for (var i = 0; i < opciones.length; i++) {
+                    var opt = opciones[i];
+                    var optTipo = opt.getAttribute('data-tipo');
+                    if (!optTipo) {
+                        opt.style.display = '';
+                        continue;
+                    }
+                    opt.style.display = (optTipo === tipo) ? '' : 'none';
+                }
+
+                actualizarVistaPreviaMesa();
+            }
+
+            tipoSelectJuego.addEventListener('change', filtrarMesasJuegoPorTipo);
+            mesaSelectJuego.addEventListener('change', actualizarVistaPreviaMesa);
+
+            filtrarMesasJuegoPorTipo();
+            actualizarVistaPreviaMesa();
+        });
+        
+        // Widget de mesa en uso: cronómetro y costo para el usuario
+        document.addEventListener('DOMContentLoaded', function() {
+            var widget = document.querySelector('.current-game-widget');
+            if (!widget) return;
+
+            var mesaId = widget.getAttribute('data-mesa-id');
+            var inicioUsoStr = widget.getAttribute('data-inicio-uso');
+            var precioHoraStr = widget.getAttribute('data-precio-hora') || '0';
+
+            var precioHora = parseFloat(precioHoraStr.replace(',', '.')) || 0;
+
+            var inicioUso = inicioUsoStr ? new Date(inicioUsoStr) : null;
+            if (!inicioUso || isNaN(inicioUso.getTime())) {
+                return;
+            }
+
+            var tiempoEl = document.getElementById('user-game-time');
+            var costoEl = document.getElementById('user-game-cost');
+
+            function formatearTiempo(ms) {
+                if (ms < 0) ms = 0;
+                var totalSeg = Math.floor(ms / 1000);
+                var horas = Math.floor(totalSeg / 3600);
+                var minutos = Math.floor((totalSeg % 3600) / 60);
+                var segundos = totalSeg % 60;
+                function dos(n) { return n.toString().padStart(2, '0'); }
+                return dos(horas) + ':' + dos(minutos) + ':' + dos(segundos);
+            }
+
+            function actualizarWidget() {
+                var ahora = new Date();
+                var ms = ahora - inicioUso;
+                if (tiempoEl) {
+                    tiempoEl.textContent = formatearTiempo(ms);
+                }
+                if (costoEl && precioHora > 0) {
+                    var horas = ms / (1000 * 60 * 60);
+                    var costo = horas * precioHora;
+                    // Mostrar en pesos enteros para evitar valores como 0.03
+                    costoEl.textContent = '$' + Math.round(costo);
+                }
+            }
+
+            actualizarWidget();
+            setInterval(actualizarWidget, 1000);
+        });
+
+        // Llamar al backend para finalizar el juego y agregar el item de tiempo + consumos al carrito
+        function finalizarJuegoYAgregarAlCarrito() {
+            var widget = document.querySelector('.current-game-widget');
+            if (!widget) return;
+
+            // Deshabilitar botón mientras se procesa
+            var btn = widget.querySelector('.current-game-btn');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Procesando...';
+            }
+
+            fetch('/usuario/juegos/finalizar', {
+                method: 'POST'
+            })
+            .then(function(resp) { return resp.json(); })
+            .then(function(data) {
+                if (!data || !data.success) {
+                    mostrarNotificacion(data && data.message ? data.message : 'Error al finalizar el juego');
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = 'Finalizar juego y enviar al carrito';
+                    }
+                    return;
+                }
+
+                var nombreItem = data.nombreItem || 'Tiempo de juego';
+                var totalJuego = typeof data.total === 'number' ? data.total : 0;
+
+                // Pasar primero los consumos de la mesa al carrito
+                if (consumosMesa.length > 0) {
+                    consumosMesa.forEach(function(item) {
+                        carrito.push({ nombre: item.nombre, precio: item.precio });
+                        total += item.precio;
+                    });
+                    consumosMesa = [];
+                    actualizarConsumosMesaUI();
+                }
+
+                // Agregar el tiempo de juego como un producto más
+                carrito.push({ nombre: nombreItem, precio: totalJuego });
+                total += totalJuego;
+                actualizarCarrito();
+
+                var mensaje = 'Juego finalizado. Tiempo: ' + (data.tiempo || '') + ' - Total: $' + totalJuego.toFixed(2);
+                mostrarNotificacion(mensaje);
+
+                // Remover widget de mesa en uso
+                widget.parentNode.removeChild(widget);
+            })
+            .catch(function() {
+                mostrarNotificacion('Error al comunicarse con el servidor');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = 'Finalizar juego y enviar al carrito';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Pedido - Administrador</title>
+    <link rel="stylesheet" th:href="@{/assets/css/administrador.css}">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <div class="sidebar">
+        <div class="logo-area">
+            <i class='bx bxs-user-circle' style="font-size: 50px;"></i>
+            <div class="app-name">Administrador</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a th:href="@{/administrador}" class="nav-item">
+                <i class='bx bxs-dashboard icon'></i>
+                <span>Inicio</span>
+            </a>
+            <a th:href="@{/administrador/Billar}" class="nav-item">
+                <i class='bx bxs-group icon'></i>
+                <span>Billar</span>
+            </a>
+            <a th:href="@{/administrador/indextejo}" class="nav-item">
+                <i class='bx bxs-group icon'></i>
+                <span>Tejo</span>
+            </a>
+            <a th:href="@{/administrador/indexbolirana}" class="nav-item">
+                <i class='bx bxs-group icon'></i>
+                <span>Bolirana</span>
+            </a>
+            <a th:href="@{/administrador/indexreservas}" class="nav-item">
+                <i class='bx bxs-group icon'></i>
+                <span>Reservas</span>
+            </a>
+            <a th:href="@{/administrador/indexinventario}" class="nav-item">
+                <i class='bx bxs-group icon'></i>
+                <span>Inventario</span>
+            </a>
+            <a th:href="@{/administrador/indexreportes}" class="nav-item">
+                <i class='bx bxs-group icon'></i>
+                <span>Reportes</span>
+            </a>
+            <a th:href="@{/administrador/indexconfiguracion}" class="nav-item">
+                <i class='bx bxs-group icon'></i>
+                <span>Configuración</span>
+            </a>
+        </nav>
+        <a th:href="@{/}" class="nav-item">
+            <i class='bx bx-log-out-circle icon'></i>
+            <span>Cerrar Sesion</span>
+        </a>
+    </div>
+
+    <div class="main-content">
+        <div class="topbar">
+            <div class="greeting">
+                Detalle del pedido
+                <span class="user-name" th:text="${usuario != null ? usuario.nombre : 'Administrador'}">Administrador</span>
+            </div>
+            <div class="profile-info">
+                <img th:src="@{/assets/images/avatar.png}"
+                     src="https://i.ibb.co/5c9s2T7/avatar.png"
+                     alt="Perfil"
+                     class="profile-pic"
+                     onerror="this.src='https://i.ibb.co/5c9s2T7/avatar.png'">
+            </div>
+        </div>
+
+        <div class="content-section dashboard-overview">
+            <h2>Pedido <span th:text="'#PED-' + ${pedido.id}">#PED-0</span></h2>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class='bx bx-user icon'></i>
+                    <div class="stat-info">
+                        <span class="stat-value" th:text="${pedido.usuario != null ? pedido.usuario.nombre : 'Sin cliente'}">Cliente</span>
+                        <span class="stat-label">Nombre del cliente</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class='bx bx-time-five icon'></i>
+                    <div class="stat-info">
+                        <span class="stat-value" th:text="${#temporals.format(pedido.fechaCreacion, 'dd/MM/yyyy HH:mm')}">--/--/----</span>
+                        <span class="stat-label">Fecha de creación</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class='bx bx-dollar icon'></i>
+                    <div class="stat-info">
+                        <span class="stat-value" th:text="${pedido.total}">$0.00</span>
+                        <span class="stat-label">Total del pedido</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class='bx bxs-file-plus icon'></i>
+                    <div class="stat-info">
+                        <span class="stat-value" th:text="${pedido.estado}">ESTADO</span>
+                        <span class="stat-label">Estado</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recent-activity">
+                <h3>Productos del pedido</h3>
+                <div class="productos-list-admin" id="detalleProductos"
+                     th:attr="data-productos=${pedido.productos}">
+                </div>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <a th:href="@{/administrador}" class="nav-item" style="display:inline-flex; align-items:center; gap:6px;">
+                    <i class='bx bx-arrow-back'></i>
+                    <span>Volver al dashboard</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Reutilizar el formato de productos que ya se usa en administrador.html
+    function renderDetalleProductos() {
+        const container = document.getElementById('detalleProductos');
+        if (!container) return;
+        const jsonData = container.getAttribute('data-productos');
+        if (!jsonData) return;
+
+        try {
+            const pedido = JSON.parse(jsonData);
+            let html = '';
+
+            if (pedido.productos && Array.isArray(pedido.productos)) {
+                html += '<table class="data-table">';
+                html += '<thead><tr>' +
+                    '<th>Producto</th>' +
+                    '<th>Cantidad</th>' +
+                    '<th>Precio unitario</th>' +
+                    '<th>Subtotal</th>' +
+                    '</tr></thead><tbody>';
+
+                let total = 0;
+
+                pedido.productos.forEach(p => {
+                    const cantidad = p.cantidad || 1;
+                    const precio = p.precio || 0;
+                    const subtotal = cantidad * precio;
+                    total += subtotal;
+
+                    html += '<tr>' +
+                        '<td>' + (p.nombre || 'Sin nombre') + '</td>' +
+                        '<td>' + cantidad + '</td>' +
+                        '<td>$' + precio.toFixed(2) + '</td>' +
+                        '<td>$' + subtotal.toFixed(2) + '</td>' +
+                        '</tr>';
+                });
+
+                html += '<tr>' +
+                    '<td colspan="3" style="text-align:right; font-weight:bold;">Total calculado</td>' +
+                    '<td style="font-weight:bold;">$' + total.toFixed(2) + '</td>' +
+                    '</tr>';
+
+                html += '</tbody></table>';
+            } else {
+                html = '<span style="color:#666;">No hay productos asociados a este pedido.</span>';
+            }
+
+            container.innerHTML = html;
+        } catch (e) {
+            console.error('Error parseando productos de pedido:', e);
+            container.innerHTML = '<span style="color:#dc3545; font-size:0.85rem;">Error al cargar productos del pedido</span>';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', renderDetalleProductos);
+</script>
+
+</body>
+</html>

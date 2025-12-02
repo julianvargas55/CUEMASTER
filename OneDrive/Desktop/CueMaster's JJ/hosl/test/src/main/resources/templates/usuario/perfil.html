@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - Billar JJ</title>
+    <link rel="stylesheet" th:href="@{/assets/css/usuario.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            background-color: #020617;
+            color: #e5e7eb;
+            font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .user-profile-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .profile-header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #22c55e;
+        }
+
+        .profile-header-title i {
+            color: #22c55e;
+        }
+
+        .profile-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-link {
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(148,163,184,0.4);
+            background: transparent;
+            color: #e5e7eb;
+            font-size: 0.85rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-link:hover {
+            background: rgba(15,23,42,0.8);
+            border-color: #22c55e;
+            color: #bbf7d0;
+        }
+
+        .btn-danger {
+            border-color: #ef4444;
+            color: #fee2e2;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+            border-color: #b91c1c;
+        }
+
+        .profile-card-wrapper {
+            background: radial-gradient(circle at top left, rgba(16,185,129,0.2), transparent 55%),
+                        #020617;
+            border-radius: 18px;
+            padding: 26px 26px 26px 26px;
+            border: 1px solid rgba(148,163,184,0.4);
+            box-shadow: 0 20px 40px rgba(15,23,42,0.9);
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+            gap: 32px;
+            align-items: flex-start;
+        }
+
+        .profile-summary {
+            text-align: center;
+            padding-right: 10px;
+            border-right: 1px solid rgba(30,64,175,0.3);
+        }
+
+        .profile-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 0 auto 16px auto;
+            border: 3px solid rgba(34,197,94,0.7);
+            box-shadow: 0 10px 25px rgba(34,197,94,0.35);
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .profile-email {
+            font-size: 0.9rem;
+            color: #9ca3af;
+            word-break: break-all;
+        }
+
+        .profile-meta {
+            margin-top: 14px;
+            font-size: 0.85rem;
+            color: #9ca3af;
+        }
+
+        .profile-form-card {
+            padding-left: 10px;
+        }
+
+        .profile-form-card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            font-weight: 600;
+            color: #e5e7eb;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+            color: #9ca3af;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 9px 11px;
+            border-radius: 10px;
+            border: 1px solid rgba(51,65,85,0.9);
+            background: rgba(15,23,42,0.95);
+            color: #e5e7eb;
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #22c55e;
+            box-shadow: 0 0 0 1px rgba(34,197,94,0.5);
+        }
+
+        /* Estilos para inputs de archivo */
+        .file-input-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-input-display {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 11px;
+            border-radius: 10px;
+            border: 1px solid rgba(51,65,85,0.9);
+            background: rgba(15,23,42,0.95);
+            color: #9ca3af;
+            font-size: 0.85rem;
+        }
+
+        .file-input-button {
+            margin-left: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #f9fafb;
+            font-size: 0.8rem;
+            font-weight: 600;
+            pointer-events: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #f9fafb;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 10px 20px rgba(34,197,94,0.4);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 28px rgba(34,197,94,0.55);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 8px 16px rgba(34,197,94,0.35);
+        }
+
+        .mensaje-exito,
+        .mensaje-error {
+            margin-top: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-summary {
+                border-right: none;
+                border-bottom: 1px solid rgba(30,64,175,0.3);
+                padding-bottom: 18px;
+                margin-bottom: 16px;
+            }
+
+            .profile-form-card {
+                padding-left: 0;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .profile-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .profile-header-actions {
+                width: 100%;
+                justify-content: flex-start;
+                flex-wrap: wrap;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <section class="user-profile-container">
+        <div class="profile-header">
+            <div class="profile-header-title">
+                <span>Mi Perfil</span>
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <div class="profile-header-actions">
+                <a th:href="@{/usuario/mis-pedidos}" class="btn-link">
+                    <i class="fas fa-arrow-left"></i> Volver al panel
+                </a>
+                <a href="/logout" class="btn-link btn-danger">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </div>
+        </div>
+
+        <div class="profile-card-wrapper">
+            <div class="profile-grid">
+                <div class="profile-summary">
+                    <div class="profile-avatar">
+                        <img th:if="${usuario.fotoPerfil != null}" th:src="${usuario.fotoPerfil}"
+                             alt="Foto de perfil">
+                        <img th:if="${usuario.fotoPerfil == null}" th:src="@{/assets/images/avatar.png}"
+                             alt="Foto de perfil">
+                    </div>
+                    <div class="profile-name" th:text="${usuario.nombre}">Nombre Usuario</div>
+                    <div class="profile-email" th:text="${usuario.email}">correo@ejemplo.com</div>
+                    <div class="profile-meta" th:if="${usuario.telefono != null or usuario.direccion != null}">
+                        <div th:if="${usuario.telefono != null}"><i class="fas fa-phone"></i>
+                            <span th:text="${usuario.telefono}"></span>
+                        </div>
+                        <div th:if="${usuario.direccion != null}"><i class="fas fa-location-dot"></i>
+                            <span th:text="${usuario.direccion}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-form-card">
+                    <h2>Editar información</h2>
+                    <form th:action="@{/usuario/perfil}" method="post" enctype="multipart/form-data">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="nombre">Nombre</label>
+                                <input id="nombre" name="nombre" type="text" class="form-control"
+                                       th:value="${usuario.nombre}">
+                            </div>
+                            <div class="form-group">
+                                <label for="telefono">Teléfono</label>
+                                <input id="telefono" name="telefono" type="text" class="form-control"
+                                       th:value="${usuario.telefono}">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="direccion">Dirección</label>
+                            <input id="direccion" name="direccion" type="text" class="form-control"
+                                   th:value="${usuario.direccion}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fotoPerfil">Foto de perfil</label>
+                            <div class="file-input-wrapper">
+                                <div class="file-input-display">
+                                    <span id="fotoPerfilNombre">Ningún archivo seleccionado</span>
+                                    <span class="file-input-button"><i class="fas fa-upload"></i> Seleccionar</span>
+                                </div>
+                                <input id="fotoPerfil" name="fotoPerfil" type="file" accept="image/*" onchange="actualizarNombreArchivo(this, 'fotoPerfilNombre')">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> Guardar cambios
+                        </button>
+                    </form>
+
+                    <div th:if="${exito}" class="mensaje-exito">
+                        <p th:text="${exito}"></p>
+                    </div>
+                    <div th:if="${error}" class="mensaje-error">
+                        <p th:text="${error}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function actualizarNombreArchivo(input, spanId) {
+            const span = document.getElementById(spanId);
+            if (!span) return;
+            if (input.files && input.files.length > 0) {
+                span.textContent = input.files[0].name;
+            } else {
+                span.textContent = 'Ningún archivo seleccionado';
+            }
+        }
+    </script>
+
+</body>
+</html>

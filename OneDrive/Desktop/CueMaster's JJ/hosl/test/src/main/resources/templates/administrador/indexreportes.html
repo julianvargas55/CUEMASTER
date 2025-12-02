@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes - Sistema Administrativo</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Variables de Color - Tema Oscuro */
+        :root {
+            --dark-bg: #121212;
+            --card-bg: #1e2832;
+            --sidebar-bg: #0f1419;
+            --accent-color: #00BCD4;
+            --text-light: #f0f0f0;
+            --text-subtle: #a0a0a0;
+            --green-paid: #219d5b;
+            --red-pending: #e74c3c;
+            --hover-bg: rgba(255, 255, 255, 0.05);
+            --sombra: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --sombra-hover: 0 8px 30px rgba(0, 0, 0, 0.4);
+            --borde-radius: 8px;
+            --transicion: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main-dashboard-container {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+        }
+
+        .sidebar-menu {
+            width: 280px;
+            background-color: var(--sidebar-bg);
+            padding: 20px 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-sidebar {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .logo-sidebar i {
+            font-size: 2.5rem;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        .logo-sidebar span {
+            display: block;
+            color: var(--text-light);
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .sidebar-menu nav {
+            flex: 1;
+        }
+
+        .sidebar-menu ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 20px;
+            color: var(--text-subtle);
+            text-decoration: none;
+            transition: var(--transicion);
+            border-radius: var(--borde-radius);
+            margin: 5px 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-menu li a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .sidebar-menu li a:hover::before {
+            left: 100%;
+        }
+
+        .sidebar-menu li a:hover, .sidebar-menu li.active a {
+            background-color: var(--hover-bg);
+            color: var(--accent-color);
+        }
+
+        .sidebar-menu li.active a {
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-footer a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: var(--text-subtle);
+            text-decoration: none;
+            transition: var(--transicion);
+            border-radius: var(--borde-radius);
+            margin: 5px 10px;
+        }
+
+        .sidebar-footer a:hover {
+            background-color: var(--hover-bg);
+            color: var(--red-pending);
+        }
+
+        .dashboard-content {
+            flex: 1;
+            padding: 30px;
+            background-color: var(--dark-bg);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dashboard-header h1 {
+            color: var(--text-light);
+            font-size: 2rem;
+            margin: 0;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-subtle);
+        }
+
+        .user-info i {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+        }
+
+        .metric-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: var(--borde-radius);
+            box-shadow: var(--sombra);
+            transition: var(--transicion);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--sombra-hover);
+        }
+
+        .metric-card .card-icon {
+            width: 60px;
+            height: 60px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .metric-card h2 {
+            color: var(--text-subtle);
+            font-size: 0.9rem;
+            margin: 0 0 5px 0;
+            font-weight: 600;
+        }
+
+        .metric-card .value {
+            color: var(--text-light);
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .content-section {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: var(--borde-radius);
+            box-shadow: var(--sombra);
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            color: var(--text-light);
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 15px;
+        }
+
+        .chart-container {
+            height: 300px;
+            background-color: var(--hover-bg);
+            border-radius: var(--borde-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-subtle);
+            margin-top: 20px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .data-table thead th {
+            background-color: var(--hover-bg);
+            color: var(--text-subtle);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        .data-table tbody td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+        }
+
+        .data-table tbody tr:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--borde-radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: var(--transicion);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-color);
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-controls input, .filter-controls select {
+            padding: 10px 15px;
+            background-color: var(--hover-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--borde-radius);
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .filter-controls button {
+            padding: 10px 20px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: var(--borde-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transicion);
+        }
+
+        .filter-controls button:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-dashboard-container">
+        <!-- Barra lateral -->
+        <aside class="sidebar-menu">
+            <div class="logo-sidebar">
+                <i class="fas fa-chart-line"></i>
+                <span>Reportes JJ</span>
+            </div>
+            <nav>
+                <ul>
+                    <li>
+                        <a th:href="@{/administrador}">
+                            <i class="fas fa-home"></i> Inicio
+                        </a>
+                    </li>
+                    <li>
+                        <a th:href="@{/administrador/indextejo}">
+                            <i class="fas fa-hand-rock"></i> Tejo
+                        </a>
+                    </li>
+                    <li>
+                        <a th:href="@{/administrador/Billar}">
+                            <i class="fas fa-chess-rook"></i> Billar
+                        </a>
+                    </li>
+                    <li>
+                        <a th:href="@{/administrador/indexreservas}">
+                            <i class="fas fa-calendar-alt"></i> Reservas
+                        </a>
+                    </li>
+                    <li>
+                        <a th:href="@{/administrador/indexinventario}">
+                            <i class="fas fa-clipboard-list"></i> Inventario
+                        </a>
+                    </li>
+                    <li class="active">
+                        <a th:href="@{/administrador/indexreportes}">
+                            <i class="fas fa-chart-line"></i> Reportes
+                        </a>
+                    </li>
+                    <li>
+                        <a th:href="@{/administrador/indexconfiguracion}">
+                            <i class="fas fa-cog"></i> Configuración
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a th:href="@{/administrador}"><i class="fas fa-sign-out-alt"></i> Regresar</a>
+            </div>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="dashboard-content">
+            <header class="dashboard-header">
+                <h1>Reportes y Estadísticas</h1>
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i> 
+                    <span>Administrador</span>
+                </div>
+            </header>
+
+            <!-- Métricas -->
+            <div class="metric-cards">
+                <div class="metric-card">
+                    <div class="card-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div>
+                        <h2>Ingresos Hoy</h2>
+                        <p class="value" th:text="${ingresosHoy != null ? '$' + #numbers.formatDecimal(ingresosHoy, 1, 2) : '$0.00'}">$1,245</p>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="card-icon">
+                        <i class="fas fa-piggy-bank"></i>
+                    </div>
+                    <div>
+                        <h2>Total Pagado (Histórico)</h2>
+                        <p class="value"
+                           th:text="${totalPagadoHistorico != null ? '$' + #numbers.formatDecimal(totalPagadoHistorico, 1, 2) : '$0.00'}">
+                            $0.00
+                        </p>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="card-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div>
+                        <h2>Clientes Hoy</h2>
+                        <p class="value" th:text="${clientesHoy != null ? clientesHoy : '0'}">89</p>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="card-icon">
+                        <i class="fas fa-gamepad"></i>
+                    </div>
+                    <div>
+                        <h2>Partidas Hoy</h2>
+                        <p class="value" th:text="${partidasHoy != null ? partidasHoy : '0'}">156</p>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="card-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <div>
+                        <h2>Ocupación</h2>
+                        <p class="value" th:text="${ocupacionHoy != null ? #numbers.formatDecimal(ocupacionHoy, 1, 0) + '%' : '0%'}">78%</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficos -->
+            <section class="content-section">
+                <h2 class="section-title">Ingresos Mensuales</h2>
+                <div class="chart-container" style="flex-direction: column; gap: 10px;">
+                    <div style="font-size: 1rem; color: var(--text-subtle);">Total de ingresos acumulados por pedidos pagados</div>
+                    <div style="font-size: 2.2rem; font-weight: 700; color: var(--accent-color);">
+                        <span th:text="${totalPagadoHistorico != null ? '$' + #numbers.formatDecimal(totalPagadoHistorico, 1, 2) : '$0.00'}">$0.00</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Filtros -->
+            <section class="content-section">
+                <h2 class="section-title">Reporte Detallado</h2>
+                <div class="filter-controls">
+                    <input type="date" placeholder="Fecha inicio">
+                    <input type="date" placeholder="Fecha fin">
+                    <select>
+                        <option>Todos los servicios</option>
+                        <option>Billar</option>
+                        <option>Tejo</option>
+                        <option>Bolirana</option>
+                    </select>
+                    <button><i class="fas fa-filter"></i> Filtrar</button>
+                    <button class="btn btn-primary"><i class="fas fa-download"></i> Exportar</button>
+                </div>
+                
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Servicio</th>
+                            <th>Cliente</th>
+                            <th>Monto</th>
+                            <th>Método Pago</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${pedidosHoy == null or #lists.isEmpty(pedidosHoy)}">
+                            <td colspan="6" style="text-align:center; padding: 18px; color: var(--text-subtle);">
+                                No hay pedidos registrados para hoy.
+                            </td>
+                        </tr>
+                        <tr th:each="pedido : ${pedidosHoy}" th:if="${pedidosHoy != null and not #lists.isEmpty(pedidosHoy)}">
+                            <td th:text="${pedido.fechaCreacion != null ? #temporals.format(pedido.fechaCreacion, 'dd/MM/yyyy HH:mm') : 'N/A'}">18/11/2025</td>
+                            <td>Consumo en Club</td>
+                            <td th:text="${pedido.usuario != null ? pedido.usuario.nombre : 'Cliente mostrador'}">Cliente</td>
+                            <td th:text="${pedido.total != null ? '$' + #numbers.formatDecimal(pedido.total, 1, 2) : '$0.00'}">$0.00</td>
+                            <td>Carrito</td>
+                            <td>
+                                <span class="status-badge"
+                                      th:classappend="${pedido.estado == 'PAGADO' ? ' confirmed' : (pedido.estado == 'PENDIENTE' ? ' pending' : ' cancelled')}"
+                                      th:text="${pedido.estado != null ? pedido.estado : 'N/A'}">PAGADO</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Resumen de ventas del día -->
+            <section class="content-section">
+                <h2 class="section-title">Resumen de Ventas del Día</h2>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Total Vendido</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${resumenProductosHoy == null or #lists.isEmpty(resumenProductosHoy)}">
+                            <td colspan="3" style="text-align:center; padding: 18px; color: var(--text-subtle);">
+                                No hay ventas registradas para hoy.
+                            </td>
+                        </tr>
+                        <tr th:each="res : ${resumenProductosHoy}" th:if="${resumenProductosHoy != null and not #lists.isEmpty(resumenProductosHoy)}">
+                            <td th:text="${res.nombre}">Hamburguesa</td>
+                            <td th:text="${res.cantidad}">3</td>
+                            <td th:text="${'$' + #numbers.formatDecimal(res.total, 1, 2)}">$0.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Auto-refresh de la página de reportes para mantener métricas en tiempo casi real
+        setInterval(function() {
+            location.reload();
+        }, 10000); // 10 segundos
+    </script>
+</body>
+</html>

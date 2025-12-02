@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/template}">
+<head>
+    <meta charset="UTF-8">
+    <title>Error en el Pago</title>
+</head>
+<body>
+    <div layout:fragment="contenido">
+        <div class="container mt-4">
+            <div class="alert alert-danger">
+                <h4 class="alert-heading">¡Error en el Procesamiento del Pago!</h4>
+                <p th:if="${error}" th:text="${error}"></p>
+                <p>No se pudo procesar su pago. Por favor, intente nuevamente con otro método de pago.</p>
+                <hr>
+                <p class="mb-0">
+                    <a th:href="@{/factura/nueva/ + ${factura.mesa.id}}" class="btn btn-primary">
+                        <i class="fas fa-arrow-left"></i> Volver a intentar
+                    </a>
+                </p>
+            </div>
+            
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5>Detalles de la Factura #<span th:text="${factura.id}"></span></h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Cliente:</strong> <span th:text="${cliente.nombre}"></span></p>
+                            <p><strong>Mesa:</strong> <span th:text="${factura.mesa.nombre}"></span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Fecha:</strong> <span th:text="${fechaFormateada}"></span></p>
+                            <p><strong>Hora:</strong> <span th:text="${horaFormateada}"></span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive mt-3">
+                        <table class="table table-bordered">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Descripción</th>
+                                    <th class="text-center">Cantidad</th>
+                                    <th class="text-right">Precio Unitario</th>
+                                    <th class="text-right">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item : ${factura.items}">
+                                    <td th:text="${item.descripcion}"></td>
+                                    <td class="text-center" th:text="${item.cantidad}"></td>
+                                    <td class="text-right" th:text="${#numbers.formatDecimal(item.precioUnitario, 1, 2)}"></td>
+                                    <td class="text-right" th:text="${#numbers.formatDecimal(item.total, 1, 2)}"></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="text-right"><strong>Subtotal:</strong></td>
+                                    <td class="text-right" th:text="${#numbers.formatDecimal(factura.subtotal, 1, 2)}"></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="text-right"><strong>IVA (19%):</strong></td>
+                                    <td class="text-right" th:text="${#numbers.formatDecimal(factura.iva, 1, 2)}"></td>
+                                </tr>
+                                <tr class="table-active">
+                                    <td colspan="3" class="text-right"><strong>Total:</strong></td>
+                                    <td class="text-right"><strong th:text="${#numbers.formatDecimal(factura.total, 1, 2)}"></strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

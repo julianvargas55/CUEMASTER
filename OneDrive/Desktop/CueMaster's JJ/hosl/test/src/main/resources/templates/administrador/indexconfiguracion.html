@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración - Sistema Administrativo</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Estilos globales del panel administrador -->
+    <link rel="stylesheet" th:href="@{/assets/css/administrador.css}">
+    
+    <style>
+        /* Variables de Color - Tema Oscuro */
+        :root {
+            --dark-bg: #121212;
+            --card-bg: #1e2832;
+            --sidebar-bg: #0f1419;
+            --accent-color: #00BCD4;
+            --text-light: #f0f0f0;
+            --text-subtle: #a0a0a0;
+            --green-paid: #219d5b;
+            --red-pending: #e74c3c;
+            --hover-bg: rgba(255, 255, 255, 0.05);
+            --sombra: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --sombra-hover: 0 8px 30px rgba(0, 0, 0, 0.4);
+            --borde-radius: 8px;
+            --transicion: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main-dashboard-container {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+        }
+
+        .sidebar-menu {
+            width: 280px;
+            background-color: var(--sidebar-bg);
+            padding: 20px 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-sidebar {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .logo-sidebar i {
+            font-size: 2.5rem;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        .logo-sidebar span {
+            display: block;
+            color: var(--text-light);
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .sidebar-menu nav {
+            flex: 1;
+        }
+
+        .sidebar-menu ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 20px;
+            color: var(--text-subtle);
+            text-decoration: none;
+            transition: var(--transicion);
+            border-radius: var(--borde-radius);
+            margin: 5px 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-menu li a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .sidebar-menu li a:hover::before {
+            left: 100%;
+        }
+
+        .sidebar-menu li a:hover, .sidebar-menu li.active a {
+            background-color: var(--hover-bg);
+            color: var(--accent-color);
+        }
+
+        .sidebar-menu li.active a {
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-footer a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: var(--text-subtle);
+            text-decoration: none;
+            transition: var(--transicion);
+            border-radius: var(--borde-radius);
+            margin: 5px 10px;
+        }
+
+        .sidebar-footer a:hover {
+            background-color: var(--hover-bg);
+            color: var(--red-pending);
+        }
+
+        .dashboard-content {
+            flex: 1;
+            padding: 30px;
+            background-color: var(--dark-bg);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dashboard-header h1 {
+            color: var(--text-light);
+            font-size: 2rem;
+            margin: 0;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-subtle);
+        }
+
+        .user-info i {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+        }
+
+        .content-section {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: var(--borde-radius);
+            box-shadow: var(--sombra);
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            color: var(--text-light);
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: var(--hover-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--borde-radius);
+            color: var(--text-light);
+            font-size: 0.9rem;
+            transition: var(--transicion);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--borde-radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: var(--transicion);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-color);
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background-color: var(--green-paid);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: var(--green-paid);
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background-color: var(--red-pending);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: var(--red-pending);
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+
+        .settings-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            color: var(--text-subtle);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transicion);
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+
+        .tab-btn:hover {
+            color: var(--text-light);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .setting-info h3 {
+            color: var(--text-light);
+            margin: 0 0 5px 0;
+            font-size: 1.1rem;
+        }
+
+        .setting-info p {
+            color: var(--text-subtle);
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background-color: var(--hover-bg);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transicion);
+        }
+
+        .toggle-switch.active {
+            background-color: var(--accent-color);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            border-radius: 50%;
+            transition: var(--transicion);
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(26px);
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: var(--borde-radius);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-info {
+            background-color: rgba(0, 188, 212, 0.1);
+            border-left: 4px solid var(--accent-color);
+            color: var(--text-light);
+        }
+
+        .alert-success {
+            background-color: rgba(33, 157, 91, 0.1);
+            border-left: 4px solid var(--green-paid);
+            color: var(--text-light);
+        }
+
+        .alert-warning {
+            background-color: rgba(255, 199, 44, 0.1);
+            border-left: 4px solid var(--accent-color);
+            color: var(--text-light);
+        }
+    </style>
+
+    <script>
+        function showTab(tabName, btn) {
+            // Ocultar todos los contenidos
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // Desactivar todos los botones
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(button => button.classList.remove('active'));
+
+            // Mostrar el contenido seleccionado
+            const targetContent = document.getElementById(tabName);
+            if (targetContent) {
+                targetContent.classList.add('active');
+            }
+
+            // Activar el botón seleccionado
+            if (btn) {
+                btn.classList.add('active');
+            }
+        }
+
+        function toggleSwitch(element) {
+            element.classList.toggle('active');
+        }
+    </script>
+</head>
+<body>
+    <div class="main-dashboard-container">
+        <!-- Barra lateral -->
+        <aside class="sidebar-menu">
+            <div class="logo-sidebar">
+                <i class="fas fa-cog"></i>
+                <span>Configuración JJ</span>
+            </div>
+            <nav>
+                <ul>
+                    <li>
+                        <a th:href="@{/administrador}">
+                            <i class="fas fa-home"></i> Inicio
+                        </a>
+                    </li>
+                    <li>
+                        <a th:href="@{/administrador/indextejo}">
+                            <i class="fas fa-hand-rock"></i> Tejo
+                        </a>
+                    </li>
+                    <li>
+                        <a th:href="@{/administrador/Billar}">
+                            <i class="fas fa-chess-rook"></i> Billar
+                        </a>
+                    </li>
+                    <li>
+                        <a th:href="@{/administrador/indexreservas}">
+                            <i class="fas fa-calendar-alt"></i> Reservas
+                        </a>
+                    </li>
+                    <li>
+                        <a th:href="@{/administrador/indexinventario}">
+                            <i class="fas fa-clipboard-list"></i> Inventario
+                        </a>
+                    </li>
+                    <li>
+                        <a th:href="@{/administrador/indexreportes}">
+                            <i class="fas fa-chart-line"></i> Reportes
+                        </a>
+                    </li>
+                    <li class="active">
+                        <a th:href="@{/administrador/indexconfiguracion}">
+                            <i class="fas fa-cog"></i> Configuración
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a th:href="@{/administrador}"><i class="fas fa-sign-out-alt"></i> Regresar</a>
+            </div>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="dashboard-content">
+            <header class="dashboard-header">
+                <h1>Configuración del Sistema</h1>
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i> 
+                    <span>Administrador</span>
+                </div>
+            </header>
+
+            <!-- Alerta informativa -->
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <span>Los cambios en la configuración se aplicarán automáticamente después de guardar.</span>
+            </div>
+
+            <!-- Pestañas de configuración -->
+            <div class="settings-tabs">
+                <button class="tab-btn active" onclick="showTab('general', this)">General</button>
+                <button class="tab-btn" onclick="showTab('precios', this)">Precios</button>
+                <button class="tab-btn" onclick="showTab('usuarios', this)">Usuarios</button>
+                <button class="tab-btn" onclick="showTab('sistema', this)">Sistema</button>
+            </div>
+
+            <!-- Configuración General -->
+            <div id="general" class="tab-content active">
+                <section class="content-section">
+                    <h2 class="section-title">Configuración General</h2>
+                    <form th:action="@{/administrador/config/general}" method="post">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="nombre-negocio">Nombre del Negocio</label>
+                                <input type="text" id="nombre-negocio" name="nombreNegocio" class="form-control" th:value="${confNombreNegocio}">
+                            </div>
+                            <div class="form-group">
+                                <label for="telefono">Teléfono</label>
+                                <input type="tel" id="telefono" name="telefono" class="form-control" th:value="${confTelefono}">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="direccion">Dirección</label>
+                            <input type="text" id="direccion" name="direccion" class="form-control" th:value="${confDireccion}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email de Contacto</label>
+                            <input type="email" id="email" name="email" class="form-control" th:value="${confEmail}">
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>Modo Mantenimiento</h3>
+                                <p>Desactivar temporalmente el acceso público al sistema</p>
+                            </div>
+                            <label class="toggle-switch" th:classappend="${confModoMantenimiento == 'true'} ? ' active' : ''">
+                                <input type="checkbox" name="modoMantenimiento" style="display:none;" th:checked="${confModoMantenimiento == 'true'}">
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>Notificaciones por Email</h3>
+                                <p>Enviar notificaciones automáticas a los clientes</p>
+                            </div>
+                            <label class="toggle-switch" th:classappend="${confNotificacionesEmail == 'true'} ? ' active' : ''">
+                                <input type="checkbox" name="notificacionesEmail" style="display:none;" th:checked="${confNotificacionesEmail == 'true'}">
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Guardar Cambios
+                        </button>
+                    </form>
+                </section>
+            </div>
+
+            <!-- Configuración de Precios -->
+            <div id="precios" class="tab-content">
+                <section class="content-section">
+                    <h2 class="section-title">Configuración de Precios</h2>
+                    <form th:action="@{/administrador/config/precios}" method="post">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="precio-billar">Precio Billar (por hora)</label>
+                                <input type="number" id="precio-billar" name="precioBillar" class="form-control" step="0.01" th:value="${confPrecioBillar}">
+                            </div>
+                            <div class="form-group">
+                                <label for="precio-tejo">Precio Tejo (por hora)</label>
+                                <input type="number" id="precio-tejo" name="precioTejo" class="form-control" step="0.01" th:value="${confPrecioTejo}">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="precio-bolirana">Precio Bolirana (por hora)</label>
+                                <input type="number" id="precio-bolirana" name="precioBolirana" class="form-control" step="0.01" th:value="${confPrecioBolirana}">
+                            </div>
+                            <div class="form-group">
+                                <label for="iva">IVA (%)</label>
+                                <input type="number" id="iva" name="iva" class="form-control" step="0.1" th:value="${confIva}">
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>Descuento por Fidelidad</h3>
+                                <p>Aplicar descuentos automáticos para clientes frecuentes</p>
+                            </div>
+                            <label class="toggle-switch" th:classappend="${confDescuentoFidelidad == 'true'} ? ' active' : ''">
+                                <input type="checkbox" name="descuentoFidelidad" style="display:none;" th:checked="${confDescuentoFidelidad == 'true'}">
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-dollar-sign"></i> Actualizar Precios
+                        </button>
+                    </form>
+                </section>
+            </div>
+
+            <!-- Configuración de Usuarios -->
+            <div id="usuarios" class="tab-content">
+                <section class="content-section">
+                    <h2 class="section-title">Gestión de Usuarios</h2>
+                    
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Tenga cuidado al modificar permisos de administrador.</span>
+                    </div>
+                    
+                    <div>
+                        <p style="margin-bottom:10px; font-size:0.85rem; color:var(--text-subtle);">
+                            Total usuarios recibidos: <strong th:text="${usuarios != null ? #lists.size(usuarios) : 0}">0</strong>
+                        </p>
+                        <div class="form-group">
+                            <label>Listado de usuarios registrados</label>
+                        </div>
+
+                        <div style="overflow-x:auto; margin-top: 10px;">
+                            <table style="width:100%; border-collapse: collapse; font-size: 0.9rem;">
+                                <thead>
+                                    <tr style="background-color: rgba(255,255,255,0.03);">
+                                        <th style="padding:10px; border-bottom:1px solid rgba(255,255,255,0.1); text-align:left;">Foto</th>
+                                        <th style="padding:10px; border-bottom:1px solid rgba(255,255,255,0.1); text-align:left;">ID</th>
+                                        <th style="padding:10px; border-bottom:1px solid rgba(255,255,255,0.1); text-align:left;">Nombre</th>
+                                        <th style="padding:10px; border-bottom:1px solid rgba(255,255,255,0.1); text-align:left;">Email</th>
+                                        <th style="padding:10px; border-bottom:1px solid rgba(255,255,255,0.1); text-align:left;">Teléfono</th>
+                                        <th style="padding:10px; border-bottom:1px solid rgba(255,255,255,0.1); text-align:left;">Dirección</th>
+                                        <th style="padding:10px; border-bottom:1px solid rgba(255,255,255,0.1); text-align:left;">Beneficio / Rol</th>
+                                        <th style="padding:10px; border-bottom:1px solid rgba(255,255,255,0.1); text-align:left;">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="u : ${usuarios}"
+                                        style="border-bottom:1px solid rgba(255,255,255,0.05);">
+                                        <td style="padding:8px;">
+                                            <div style="width:40px; height:40px; border-radius:50%; overflow:hidden; border:2px solid rgba(0,188,212,0.7);">
+                                                <img th:if="${u.fotoPerfil != null}" th:src="${u.fotoPerfil}"
+                                                     alt="Avatar" style="width:100%; height:100%; object-fit:cover;">
+                                                <img th:if="${u.fotoPerfil == null}" th:src="@{/assets/images/avatar.png}"
+                                                     alt="Avatar" style="width:100%; height:100%; object-fit:cover;">
+                                            </div>
+                                        </td>
+                                        <td style="padding:8px;" th:text="${u.id}">1</td>
+                                        <td style="padding:8px;" th:text="${u.nombre}">Nombre</td>
+                                        <td style="padding:8px;" th:text="${u.email}">correo@ejemplo.com</td>
+                                        <td style="padding:8px;" th:text="${u.telefono}">0000000000</td>
+                                        <td style="padding:8px;" th:text="${u.direccion}">Dirección</td>
+                                        <td style="padding:8px;">
+                                            <div style="display:flex; flex-direction:column; gap:4px;">
+                                                <span style="font-size:0.8rem; color:var(--text-subtle);">
+                                                    Beneficio actual: <strong th:text="${u.tipoCliente != null ? u.tipoCliente : 'Sin beneficio'}">Sin beneficio</strong>
+                                                </span>
+                                                <span style="font-size:0.8rem; color:var(--text-subtle);">
+                                                    Rol: <strong th:text="${u.rol == '1' ? 'Administrador' : 'Usuario'}">Usuario</strong>
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td style="padding:8px;">
+                                            <form th:action="@{'/administrador/usuarios/' + ${u.id} + '/actualizar'}" method="post" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                                                <select name="tipoCliente" class="form-control" style="min-width:130px; padding:6px 8px;">
+                                                    <option value="" th:selected="${u.tipoCliente == null}">Sin beneficio</option>
+                                                    <option value="NUEVO" th:selected="${u.tipoCliente == 'NUEVO'}">NUEVO</option>
+                                                    <option value="VIP" th:selected="${u.tipoCliente == 'VIP'}">VIP</option>
+                                                    <option value="PREMIUM" th:selected="${u.tipoCliente == 'PREMIUM'}">PREMIUM</option>
+                                                    <option value="ELITE" th:selected="${u.tipoCliente == 'ELITE'}">ELITE</option>
+                                                </select>
+                                                <select name="rol" class="form-control" style="width:110px; padding:6px 8px;">
+                                                    <option value="2" th:selected="${u.rol == '2'}">Usuario</option>
+                                                    <option value="1" th:selected="${u.rol == '1'}">Admin</option>
+                                                </select>
+                                                <button type="submit" class="btn btn-success" style="padding:6px 10px; font-size:0.8rem;">
+                                                    <i class="fas fa-save"></i>
+                                                    <span>Guardar</span>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Configuración del Sistema -->
+            <div id="sistema" class="tab-content">
+                <section class="content-section">
+                    <h2 class="section-title">Configuración del Sistema</h2>
+                    <form th:action="@{/administrador/config/sistema}" method="post">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>Respaldo Automático</h3>
+                                <p>Realizar copias de seguridad automáticas diariamente</p>
+                            </div>
+                            <label class="toggle-switch" th:classappend="${confRespaldoAutomatico == 'true'} ? ' active' : ''">
+                                <input type="checkbox" name="respaldoAutomatico" style="display:none;" th:checked="${confRespaldoAutomatico == 'true'}">
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>Registro de Actividad</h3>
+                                <p>Mantener registro de todas las acciones del sistema</p>
+                            </div>
+                            <label class="toggle-switch" th:classappend="${confRegistroActividad == 'true'} ? ' active' : ''">
+                                <input type="checkbox" name="registroActividad" style="display:none;" th:checked="${confRegistroActividad == 'true'}">
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>Modo Debug</h3>
+                                <p>Activar mensajes de depuración para desarrolladores</p>
+                            </div>
+                            <label class="toggle-switch" th:classappend="${confModoDebug == 'true'} ? ' active' : ''">
+                                <input type="checkbox" name="modoDebug" style="display:none;" th:checked="${confModoDebug == 'true'}">
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tiempo-sesion">Tiempo de Sesión (minutos)</label>
+                            <input type="number" id="tiempo-sesion" name="tiempoSesion" class="form-control" min="10" max="480" th:value="${confTiempoSesion}">
+                        </div>
+
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Guardar Configuración del Sistema
+                        </button>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Mantener esta función vacía aquí por compatibilidad si se llama desde otros elementos
+    </script>
+</body>
+</html>

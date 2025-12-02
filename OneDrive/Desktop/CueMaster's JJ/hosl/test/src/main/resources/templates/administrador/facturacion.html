@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facturación - Billar JJ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .factura-container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 30px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        .factura-header {
+            border-bottom: 2px solid #eee;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .factura-body {
+            margin-bottom: 30px;
+        }
+        .factura-footer {
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+        }
+        .metodo-pago {
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .metodo-pago:hover, .metodo-pago.active {
+            border-color: #0d6efd;
+            background-color: #f8f9fa;
+        }
+        .metodo-pago i {
+            font-size: 2rem;
+            margin-right: 10px;
+            color: #0d6efd;
+        }
+        .form-pago {
+            display: none;
+            margin-top: 15px;
+        }
+        .metodo-pago.active .form-pago {
+            display: block;
+        }
+        .btn-pagar {
+            font-size: 1.1rem;
+            padding: 10px 30px;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <div class="container my-5">
+        <div class="factura-container">
+            <div class="factura-header">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h2>Factura #<span th:text="${factura.id}"></span></h2>
+                        <p class="text-muted">Fecha: <span th:text="${#temporals.format(factura.fecha, 'dd/MM/yyyy HH:mm')}"></span></p>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <h4>Billar JJ</h4>
+                        <p class="mb-0">NIT: 123456789-0</p>
+                        <p class="mb-0">Carrera 123 #45-67</p>
+                        <p class="mb-0">Bogotá, Colombia</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="factura-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5>Cliente</h5>
+                        <p class="mb-1"><strong>Nombre:</strong> <span th:text="${cliente.nombreCompleto}"></span></p>
+                        <p class="mb-1"><strong>Documento:</strong> <span th:text="${cliente.documento}"></span></p>
+                        <p class="mb-1"><strong>Email:</strong> <span th:text="${cliente.email}"></span></p>
+                        <p class="mb-0"><strong>Teléfono:</strong> <span th:text="${cliente.telefono}"></span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Detalles de la Mesa</h5>
+                        <p class="mb-1"><strong>Mesa #</strong> <span th:text="${mesa.numero}"></span></p>
+                        <p class="mb-1"><strong>Tipo:</strong> <span th:text="${mesa.tipo}"></span></p>
+                        <p class="mb-1"><strong>Tiempo de uso:</strong> <span th:text="${tiempoUso}"></span></p>
+                        <p class="mb-0"><strong>Hora de inicio:</strong> <span th:text="${horaInicio}"></span></p>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Descripción</th>
+                                <th class="text-end">Cantidad</th>
+                                <th class="text-end">Precio Unitario</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item : ${items}">
+                                <td th:text="${item.descripcion}"></td>
+                                <td class="text-end" th:text="${item.cantidad}"></td>
+                                <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(item.precioUnitario, 1, 2, 'COMMA')}"></td>
+                                <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(item.total, 1, 2, 'COMMA')}"></td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold">Subtotal:</td>
+                                <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(subtotal, 1, 2, 'COMMA')}"></td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold">IVA (19%):</td>
+                                <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(iva, 1, 2, 'COMMA')}"></td>
+                            </tr>
+                            <tr class="table-active">
+                                <td colspan="3" class="text-end fw-bold">TOTAL A PAGAR:</td>
+                                <td class="text-end fw-bold" th:text="'$' + ${#numbers.formatDecimal(total, 1, 2, 'COMMA')}"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div class="factura-footer">
+                <h5 class="mb-4">Método de Pago</h5>
+                
+                <div class="metodo-pago" id="metodo-efectivo" onclick="seleccionarMetodo('efectivo')">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <div>
+                            <h6 class="mb-1">Efectivo</h6>
+                            <p class="text-muted mb-0">Pago en efectivo al momento de la facturación</p>
+                        </div>
+                    </div>
+                    <div class="form-pago" id="form-efectivo">
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="efectivo-recibido" class="form-label">Efectivo Recibido</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" id="efectivo-recibido" 
+                                               th:value="${total}" min="0" step="100">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="alert alert-info">
+                                    <p class="mb-1">Cambio:</p>
+                                    <h4 class="mb-0" id="cambio">$0</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metodo-pago" id="metodo-tarjeta" onclick="seleccionarMetodo('tarjeta')">
+                    <div class="d-flex align-items-center">
+                        <i class="far fa-credit-card"></i>
+                        <div>
+                            <h6 class="mb-1">Tarjeta de Crédito/Débito</h6>
+                            <p class="text-muted mb-0">Pago con tarjeta a través de Wompi</p>
+                        </div>
+                    </div>
+                    <div class="form-pago" id="form-tarjeta">
+                        <div id="wompi-widget" class="mt-3">
+                            <!-- Widget de Wompi se cargará aquí -->
+                            <div id="wompi-form">
+                                <div class="mb-3">
+                                    <label class="form-label">Número de tarjeta</label>
+                                    <div id="card-number" class="form-control"></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Fecha de expiración</label>
+                                        <div id="card-expiry" class="form-control"></div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">CVC</label>
+                                        <div id="card-cvc" class="form-control"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Nombre en la tarjeta</label>
+                                    <input type="text" id="card-name" class="form-control" placeholder="Como aparece en la tarjeta">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <a th:href="@{/mesas}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i> Volver
+                    </a>
+                    <button id="btn-pagar" class="btn btn-primary btn-pagar" onclick="procesarPago()">
+                        <i class="fas fa-credit-card me-2"></i> Procesar Pago
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Widget de Wompi -->
+    <script src="https://checkout.wompi.co/widget.js" 
+            th:attr="data-public-key=${@environment.getProperty('wompi.public.key')}" 
+            data-currency="COP" 
+            th:attr="data-amount-in-cents=${total * 100}" 
+            th:attr="data-reference=${'FACT-' + factura.id}">
+    </script>
+    
+    <script th:inline="javascript">
+        // Variables globales
+        let metodoPagoSeleccionado = '';
+        let wompiCheckout = null;
+        const totalPagar = /*[[${total}]]*/ 0;
+        
+        // Inicialización
+        $(document).ready(function() {
+            // Inicializar widget de Wompi
+            const publicKey = /*[[${@environment.getProperty('wompi.public.key')}]]*/ 'pub_test_1234567890';
+            wompiCheckout = new WidgetCheckout({
+                currency: 'COP',
+                amountInCents: Math.round(totalPagar * 100),
+                publicKey: publicKey
+            });
+            
+            // Configurar campos de tarjeta
+            wompiCheckout.fieldMappings = {
+                number: { element: document.getElementById('card-number'), label: 'Número de tarjeta' },
+                cvc: { element: document.getElementById('card-cvc'), label: 'CVC' },
+                expMonth: { element: document.getElementById('card-expiry'), label: 'MM/YY' },
+                expYear: { element: document.getElementById('card-expiry'), label: 'MM/YY' },
+                name: { element: document.getElementById('card-name'), label: 'Nombre en la tarjeta' }
+            };
+            
+            // Seleccionar pago en efectivo por defecto
+            seleccionarMetodo('efectivo');
+            
+            // Calcular cambio cuando cambia el efectivo recibido
+            $('#efectivo-recibido').on('input', function() {
+                const recibido = parseFloat($(this).val()) || 0;
+                const cambio = recibido - totalPagar;
+                $('#cambio').text('$' + cambio.toLocaleString('es-CO'));
+            });
+        });
+        
+        // Seleccionar método de pago
+        function seleccionarMetodo(metodo) {
+            // Desactivar todos los métodos
+            $('.metodo-pago').removeClass('active');
+            $('.form-pago').hide();
+            
+            // Activar el método seleccionado
+            $(`#metodo-${metodo}`).addClass('active');
+            $(`#form-${metodo}`).show();
+            
+            metodoPagoSeleccionado = metodo;
+        }
+        
+        // Procesar pago
+        function procesarPago() {
+            const btnPagar = $('#btn-pagar');
+            btnPagar.prop('disabled', true);
+            btnPagar.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Procesando...');
+            
+            if (metodoPagoSeleccionado === 'efectivo') {
+                // Procesar pago en efectivo
+                const efectivoRecibido = parseFloat($('#efectivo-recibido').val()) || 0;
+                
+                if (efectivoRecibido < totalPagar) {
+                    alert('El monto recibido es menor al total a pagar');
+                    btnPagar.prop('disabled', false);
+                    btnPagar.html('<i class="fas fa-credit-card me-2"></i> Procesar Pago');
+                    return;
+                }
+                
+                // Simular pago exitoso
+                setTimeout(() => {
+                    const facturaId = /*[[${factura.id}]]*/ 0;
+                    window.location.href = '/factura/imprimir/' + facturaId + '?metodo=efectivo';
+                }, 1000);
+                
+            } else if (metodoPagoSeleccionado === 'tarjeta') {
+                // Procesar pago con tarjeta a través de Wompi
+                wompiCheckout.open(function(result) {
+                    if (result.status === 'APPROVED') {
+                        // Pago exitoso
+                        window.location.href = '/pago/completado/' + result.transaction.id;
+                    } else {
+                        // Error en el pago
+                        alert('Error al procesar el pago: ' + (result.message || 'Intente nuevamente'));
+                        btnPagar.prop('disabled', false);
+                        btnPagar.html('<i class="fas fa-credit-card me-2"></i> Procesar Pago');
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

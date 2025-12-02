@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mis Reservas - Billar JJ</title>
+    <link rel="stylesheet" th:href="@{/assets/css/usuario.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <main class="user-panel-container">
+        <header class="panel-header">
+            <h1 class="panel-title">Mis Reservas <i class="fas fa-calendar-alt"></i></h1>
+            <div class="user-info">
+                <span class="user-welcome" th:if="${session.usuario != null}">
+                    Bienvenido, <strong th:text="${session.usuario.nombre}">Usuario</strong>
+                </span>
+                <a th:href="@{/usuario/mis-pedidos}" class="my-orders-btn">
+                    <i class="fas fa-shopping-cart"></i> Ir a Pedidos
+                </a>
+            </div>
+        </header>
+
+        <section class="games-info" id="reservas-section">
+            <h2>Gestiona tus reservas</h2>
+            <div class="game-cards-container">
+                <!-- Formulario de Reserva -->
+                <div class="game-card">
+                    <h3><i class="fas fa-plus-circle"></i> Crear Reserva</h3>
+                    <div style="padding: 20px;">
+                        <form th:action="@{/usuario/reservas/crear}" method="post">
+                            <div style="margin-bottom: 12px;">
+                                <label>Tipo de Servicio</label>
+                                <select name="tipoServicio" required style="width: 100%; padding: 8px; border-radius: 6px; border: none; margin-top: 4px;">
+                                    <option value="BILLAR">Mesa de Billar</option>
+                                    <option value="BOLIRANA">Bolirana</option>
+                                    <option value="TEJO">Cancha de Tejo</option>
+                                </select>
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+                                <div style="flex: 1;">
+                                    <label>Fecha</label>
+                                    <input type="date" name="fecha" required style="width: 100%; padding: 8px; border-radius: 6px; border: none; margin-top: 4px;">
+                                </div>
+                                <div style="flex: 1;">
+                                    <label>Hora</label>
+                                    <input type="time" name="hora" required style="width: 100%; padding: 8px; border-radius: 6px; border: none; margin-top: 4px;">
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 12px;">
+                                <label>Número de Personas</label>
+                                <input type="number" name="numPersonas" min="1" max="12" value="2" required style="width: 100%; padding: 8px; border-radius: 6px; border: none; margin-top: 4px;">
+                            </div>
+                            <div style="margin-bottom: 12px;">
+                                <label>Comentario (opcional)</label>
+                                <textarea name="comentario" rows="2" style="width: 100%; padding: 8px; border-radius: 6px; border: none; margin-top: 4px;"></textarea>
+                            </div>
+                            <button type="submit" class="add-acumulados-btn" style="margin-top: 10px;">
+                                <i class="fas fa-calendar-check"></i> Reservar
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Lista de Reservas del Usuario -->
+                <div class="game-card">
+                    <h3><i class="fas fa-list"></i> Historial de Reservas</h3>
+                    <div class="game-image-container" style="height:auto; background:none;">
+                        <div style="width:100%; padding: 10px;">
+                            <table class="data-table" style="width:100%; color:#fff; font-size: 0.9rem; border-collapse: collapse;">
+                                <thead>
+                                    <tr>
+                                        <th>Servicio</th>
+                                        <th>Fecha</th>
+                                        <th>Hora</th>
+                                        <th>Personas</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:if="${reservasUsuario == null or #lists.isEmpty(reservasUsuario)}">
+                                        <td colspan="6" style="text-align:center; padding: 20px; color:#cbd5f5;">Aún no has creado reservas.</td>
+                                    </tr>
+                                    <tr th:each="reserva : ${reservasUsuario}" th:if="${reservasUsuario != null and not #lists.isEmpty(reservasUsuario)}">
+                                        <td th:text="${reserva.tipoServicio}">BILLAR</td>
+                                        <td th:text="${reserva.fechaReserva != null ? #temporals.format(reserva.fechaReserva, 'dd/MM/yyyy') : 'N/A'}">01/01/2025</td>
+                                        <td th:text="${reserva.fechaReserva != null ? #temporals.format(reserva.fechaReserva, 'HH:mm') : 'N/A'}">18:00</td>
+                                        <td th:text="${reserva.numPersonas}">2</td>
+                                        <td>
+                                            <span class="status-badge"
+                                                  th:classappend="${reserva.estado == 'CONFIRMADA' ? ' confirmed' : (reserva.estado == 'CANCELADA' ? ' cancelled' : ' pending')}"
+                                                  th:text="${reserva.estado}">PENDIENTE</span>
+                                        </td>
+                                        <td>
+                                            <form th:action="@{'/usuario/reservas/' + ${reserva.id} + '/cancelar'}" method="post"
+                                                  th:if="${reserva.estado != 'CANCELADA'}">
+                                                <button type="submit" class="btn btn-danger" style="padding:6px 10px; font-size:0.8rem;">
+                                                    <i class="fas fa-times"></i> Cancelar
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

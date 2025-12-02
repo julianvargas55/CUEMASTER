@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billar JJ - Acceso Usuarios</title>
+    <link rel="stylesheet" th:href="@{/assets/css/login.css}">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            CueMaster's JJ
+        </div>
+		<h1> ¡BIENVENIDO A TU LUGAR FAMILIAR! <h1>
+
+    </div>
+
+    <div class="container">
+        <!-- Mensajes de éxito/error -->
+        <div th:if="${exito}" class="mensaje-exito">
+            <p th:text="${exito}"></p>
+        </div>
+        <div th:if="${error}" class="mensaje-error">
+            <p th:text="${error}"></p>
+        </div>
+
+        <div class="login-panel">
+            <div class="login-form">
+                <i class='bx bx-user-circle' style="font-size: 80px; color: #fff;"></i>
+                
+                <!-- FORMULARIO DE LOGIN FUNCIONAL -->
+                <form th:action="@{/login}" method="post">
+                    <label class="access-label" for="tipo"><i class='bx bx-user' style="font-size: 24px; color: var(--accent-color);"></i> Ingresar:</label>
+                    
+                    <div class="input-group">
+                        <i class='bx bx-user icon'></i>
+                        <input type="email" placeholder="Email" name="email" required value="">
+                    </div>
+                    <div class="input-group">
+                        <i class='bx bx-lock-alt icon'></i>
+                        <input type="password" placeholder="Contraseña" name="password" required value="">
+                    </div>
+                    
+                    <!-- BOTÓN DE LOGIN CORREGIDO -->
+                    <button type="submit">Iniciar Sesión</button>
+                    
+                    <div class="options">
+                        <a href="#">Acuérdate de mí</a>
+                        <span class="separator">|</span>
+                        <a th:href="@{/olv}">¿Olvidaste tu contraseña?</a>
+                    </div>
+                </form>
+
+                <!-- Credenciales de prueba (opcional, quitar en producción) -->
+                <div style="margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 5px; font-size: 12px;">
+                    <p style="margin: 0; color: #fff; text-align: center;">
+                        <p>Contactanos a la linea: 321654987<p>
+                        
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <h1>BILLAR JJ</h1>
+            <p class="quote">
+                No se trata de suerte, se trata de precisión. El que domina el taco, domina la mesa.
+            </p>
+            <p class="register-link">
+                    ¿No tienes una cuenta? 
+                    <a th:href="@{/registro}" class="register-btn" id="registerBtn">Regístrate aquí</a>
+                </p>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="billar-loading">
+            <div class="billar-scene">
+                <div class="pool-cue">
+                    <div class="pool-cue tip"></div>
+                </div>
+                <div class="pool-ball"></div>
+                <div class="impact-flash"></div>
+                <div class="fire-particles" id="fireParticles"></div>
+            </div>
+            <div class="loading-text">
+                Cargando Billar JJ<span class="loading-dots"></span>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Estilos para mensajes */
+        .mensaje-exito {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin: 10px auto;
+            border: 1px solid #c3e6cb;
+            text-align: center;
+            max-width: 420px;
+            font-size: 14px;
+        }
+        
+        /* Toast de error discreto, centrado arriba del formulario */
+        .mensaje-error {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+            max-width: 420px;
+            width: calc(100% - 40px);
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(248,113,113,0.5);
+            background: rgba(30,41,59,0.96);
+            color: #fecaca;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 14px 35px rgba(15,23,42,0.75);
+            backdrop-filter: blur(10px);
+            animation: toast-slide-down 0.35s ease-out;
+        }
+
+        .mensaje-error::before {
+            content: "!";
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: #fff;
+            font-weight: 800;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            box-shadow: 0 0 10px rgba(239,68,68,0.6);
+            font-size: 14px;
+        }
+
+        .mensaje-error p {
+            margin: 0;
+            font-size: 13px;
+        }
+
+        @keyframes toast-slide-down {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+        
+        /* Asegurar que el botón se vea bien */
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        button[type="submit"]:hover {
+            background: #0056b3;
+        }
+
+        /* Loading Animation Styles */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .billar-loading {
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .billar-scene {
+            width: 400px;
+            height: 200px;
+            position: relative;
+            margin: 0 auto 30px;
+        }
+
+        .pool-ball {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: 
+                radial-gradient(circle at 30% 30%, #333, #000 40%, #000 70%, #000 100%),
+                linear-gradient(45deg, rgba(255,255,255,0.1) 0%, transparent 50%);
+            box-shadow: 
+                inset -5px -5px 15px rgba(0,0,0,0.5),
+                inset 5px 5px 15px rgba(255,255,255,0.1),
+                0 0 20px rgba(0, 0, 0, 0.3);
+            animation: pulse-ball 1.5s infinite;
+            z-index: 10;
+        }
+
+        .pool-ball::before {
+            content: '8';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            font-size: 32px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            font-family: Arial Black, sans-serif;
+        }
+
+        .pool-ball::after {
+            content: '';
+            position: absolute;
+            top: 25%;
+            left: 25%;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.1) 100%);
+            border-radius: 50%;
+            filter: blur(2px);
+        }
+
+        .pool-cue {
+            width: 350px;
+            height: 20px;
+            background: 
+                linear-gradient(90deg, 
+                    #1A0E0A 0%, 
+                    #2D1810 15%, 
+                    #4A2C1C 30%, 
+                    #3E2418 45%, 
+                    #2C1810 60%, 
+                    #1A0E0A 75%, 
+                    #2D1810 90%, 
+                    #1A0E0A 100%
+                );
+            position: absolute;
+            top: 50%;
+            left: -400px;
+            transform: translateY(-50%) rotate(-5deg);
+            border-radius: 10px;
+            box-shadow: 
+                0 8px 16px rgba(0, 0, 0, 0.6),
+                inset 0 2px 4px rgba(255, 255, 255, 0.1),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.4),
+                0 0 25px rgba(255, 69, 0, 0.6),
+                0 0 40px rgba(255, 140, 0, 0.4),
+                0 0 60px rgba(255, 215, 0, 0.2);
+            transform-origin: right center;
+            z-index: 5;
+            overflow: hidden;
+            animation: fire-glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes fire-glow {
+            0% {
+                box-shadow: 
+                    0 8px 16px rgba(0, 0, 0, 0.6),
+                    inset 0 2px 4px rgba(255, 255, 255, 0.1),
+                    inset 0 -2px 4px rgba(0, 0, 0, 0.4),
+                    0 0 15px rgba(255, 69, 0, 0.4),
+                    0 0 30px rgba(255, 140, 0, 0.3),
+                    0 0 45px rgba(255, 215, 0, 0.1);
+            }
+            50% {
+                box-shadow: 
+                    0 8px 16px rgba(0, 0, 0, 0.6),
+                    inset 0 2px 4px rgba(255, 255, 255, 0.1),
+                    inset 0 -2px 4px rgba(0, 0, 0, 0.4),
+                    0 0 25px rgba(255, 69, 0, 0.8),
+                    0 0 50px rgba(255, 140, 0, 0.6),
+                    0 0 75px rgba(255, 215, 0, 0.4);
+            }
+            100% {
+                box-shadow: 
+                    0 8px 16px rgba(0, 0, 0, 0.6),
+                    inset 0 2px 4px rgba(255, 255, 255, 0.1),
+                    inset 0 -2px 4px rgba(0, 0, 0, 0.4),
+                    0 0 35px rgba(255, 69, 0, 1),
+                    0 0 70px rgba(255, 140, 0, 0.8),
+                    0 0 100px rgba(255, 215, 0, 0.6);
+            }
+        }
+
+        .pool-cue::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 25% 50%, transparent 8px, rgba(255, 69, 0, 0.4) 8px, transparent 16px),
+                radial-gradient(circle at 50% 50%, transparent 6px, rgba(255, 215, 0, 0.3) 6px, transparent 12px),
+                radial-gradient(circle at 75% 50%, transparent 8px, rgba(255, 140, 0, 0.4) 8px, transparent 16px),
+                repeating-linear-gradient(90deg, transparent 0px, transparent 20px, rgba(255, 69, 0, 0.3) 20px, rgba(255, 69, 0, 0.3) 22px);
+            border-radius: 10px;
+            animation: fire-patterns 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes fire-patterns {
+            0% {
+                opacity: 0.6;
+                filter: hue-rotate(0deg) brightness(1);
+            }
+            50% {
+                opacity: 0.8;
+                filter: hue-rotate(10deg) brightness(1.2);
+            }
+            100% {
+                opacity: 1;
+                filter: hue-rotate(-10deg) brightness(1.5);
+            }
+        }
+
+        .pool-cue::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 280px;
+            height: 12px;
+            background-image: 
+                radial-gradient(circle at 50% 50%, 
+                    transparent 3px, 
+                    rgba(255, 69, 0, 0.6) 3px, 
+                    rgba(255, 69, 0, 0.6) 4px, 
+                    transparent 4px, 
+                    transparent 8px,
+                    rgba(255, 140, 0, 0.5) 8px,
+                    rgba(255, 140, 0, 0.5) 9px,
+                    transparent 9px,
+                    transparent 14px,
+                    rgba(255, 215, 0, 0.4) 14px,
+                    rgba(255, 215, 0, 0.4) 15px,
+                    transparent 15px,
+                    transparent 20px,
+                    rgba(255, 100, 0, 0.6) 20px,
+                    rgba(255, 100, 0, 0.6) 21px,
+                    transparent 21px
+                );
+            background-size: 40px 40px;
+            background-position: center;
+            opacity: 0.9;
+            animation: mandala-rotate 20s linear infinite, fire-mandala-glow 2.5s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 10px rgba(255, 69, 0, 0.8));
+        }
+
+        @keyframes fire-mandala-glow {
+            0% {
+                filter: drop-shadow(0 0 10px rgba(255, 69, 0, 0.4)) brightness(1);
+                background-image: 
+                    radial-gradient(circle at 50% 50%, 
+                        transparent 3px, 
+                        rgba(255, 69, 0, 0.6) 3px, 
+                        rgba(255, 69, 0, 0.6) 4px, 
+                        transparent 4px, 
+                        transparent 8px,
+                        rgba(255, 140, 0, 0.5) 8px,
+                        rgba(255, 140, 0, 0.5) 9px,
+                        transparent 9px,
+                        transparent 14px,
+                        rgba(255, 215, 0, 0.4) 14px,
+                        rgba(255, 215, 0, 0.4) 15px,
+                        transparent 15px,
+                        transparent 20px,
+                        rgba(255, 100, 0, 0.6) 20px,
+                        rgba(255, 100, 0, 0.6) 21px,
+                        transparent 21px
+                    );
+            }
+            100% {
+                filter: drop-shadow(0 0 20px rgba(255, 140, 0, 1)) brightness(1.5);
+                background-image: 
+                    radial-gradient(circle at 50% 50%, 
+                        transparent 3px, 
+                        rgba(255, 140, 0, 0.9) 3px, 
+                        rgba(255, 140, 0, 0.9) 4px, 
+                        transparent 4px, 
+                        transparent 8px,
+                        rgba(255, 215, 0, 0.8) 8px,
+                        rgba(255, 215, 0, 0.8) 9px,
+                        transparent 9px,
+                        transparent 14px,
+                        rgba(255, 69, 0, 0.7) 14px,
+                        rgba(255, 69, 0, 0.7) 15px,
+                        transparent 15px,
+                        transparent 20px,
+                        rgba(255, 100, 0, 0.9) 20px,
+                        rgba(255, 100, 0, 0.9) 21px,
+                        transparent 21px
+                    );
+            }
+        }
+
+        .pool-cue.tip {
+            width: 30px;
+            height: 20px;
+            background: 
+                linear-gradient(90deg, 
+                    rgba(255, 69, 0, 0.8) 0%, 
+                    rgba(255, 140, 0, 0.9) 30%, 
+                    rgba(255, 215, 0, 1) 60%, 
+                    rgba(255, 140, 0, 0.9) 80%, 
+                    rgba(255, 69, 0, 0.8) 100%
+                );
+            position: absolute;
+            right: -30px;
+            top: 0;
+            border-radius: 0 10px 10px 0;
+            box-shadow: 
+                inset 0 1px 3px rgba(255, 255, 255, 0.4),
+                inset 0 -1px 3px rgba(0, 0, 0, 0.3),
+                0 0 15px rgba(255, 69, 0, 0.8),
+                0 0 25px rgba(255, 140, 0, 0.6),
+                0 0 35px rgba(255, 215, 0, 0.4);
+            overflow: hidden;
+            animation: fire-tip-glow 1.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes fire-tip-glow {
+            0% {
+                box-shadow: 
+                    inset 0 1px 3px rgba(255, 255, 255, 0.4),
+                    inset 0 -1px 3px rgba(0, 0, 0, 0.3),
+                    0 0 10px rgba(255, 69, 0, 0.6),
+                    0 0 20px rgba(255, 140, 0, 0.4),
+                    0 0 30px rgba(255, 215, 0, 0.2);
+                filter: brightness(1) hue-rotate(0deg);
+            }
+            100% {
+                box-shadow: 
+                    inset 0 1px 3px rgba(255, 255, 255, 0.6),
+                    inset 0 -1px 3px rgba(0, 0, 0, 0.3),
+                    0 0 20px rgba(255, 69, 0, 1),
+                    0 0 40px rgba(255, 140, 0, 0.8),
+                    0 0 60px rgba(255, 215, 0, 0.6);
+                filter: brightness(1.5) hue-rotate(20deg);
+            }
+        }
+
+        .pool-cue.tip::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 12px;
+            background: radial-gradient(circle at 50% 50%, 
+                transparent 2px, 
+                rgba(255, 215, 0, 0.8) 2px, 
+                rgba(255, 215, 0, 0.8) 3px, 
+                transparent 3px, 
+                transparent 6px,
+                rgba(255, 140, 0, 0.7) 6px,
+                rgba(255, 140, 0, 0.7) 7px,
+                transparent 7px
+            );
+            background-size: 14px 14px;
+            opacity: 0.8;
+            animation: fire-tip-mandala 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes fire-tip-mandala {
+            0% {
+                opacity: 0.6;
+                filter: brightness(1) hue-rotate(0deg);
+            }
+            100% {
+                opacity: 1;
+                filter: brightness(1.8) hue-rotate(30deg);
+            }
+        }
+
+        .pool-cue.tip::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255,255,255,0.3) 50%, 
+                transparent
+            );
+            border-radius: 0 10px 10px 0;
+            animation: fire-tip-shine 2s ease-in-out infinite;
+        }
+
+        @keyframes fire-tip-shine {
+            0%, 100% {
+                opacity: 0.2;
+                transform: translateX(-100%);
+            }
+            50% {
+                opacity: 0.8;
+                transform: translateX(100%);
+            }
+        }
+
+        .fire-particles {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        .fire-particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle, #FFD700, #FF6347, #FF0000);
+            border-radius: 50%;
+            opacity: 0;
+            animation: fire-burst 2s ease-out forwards;
+            filter: blur(1px);
+            box-shadow: 0 0 10px rgba(255, 69, 0, 0.8);
+        }
+
+        @keyframes fire-burst {
+            0% {
+                transform: translate(0, 0) scale(0);
+                opacity: 1;
+                background: radial-gradient(circle, #FFD700, #FFD700, #FF6347);
+                filter: blur(0px) brightness(1.5);
+                box-shadow: 0 0 20px rgba(255, 215, 0, 1);
+            }
+            20% {
+                transform: translate(var(--tx), var(--ty)) scale(2);
+                opacity: 1;
+                background: radial-gradient(circle, #FF6347, #FF4500, #FF0000);
+                filter: blur(1px) brightness(1.8);
+                box-shadow: 0 0 25px rgba(255, 69, 0, 1);
+            }
+            40% {
+                transform: translate(calc(var(--tx) * 1.5), calc(var(--ty) * 1.5)) scale(2.5);
+                opacity: 0.9;
+                background: radial-gradient(circle, #FF4500, #FF0000, #8B0000);
+                filter: blur(2px) brightness(2);
+                box-shadow: 0 0 30px rgba(255, 0, 0, 1);
+            }
+            60% {
+                transform: translate(calc(var(--tx) * 2), calc(var(--ty) * 2)) scale(3);
+                opacity: 0.7;
+                background: radial-gradient(circle, #FF0000, #8B0000, #800000);
+                filter: blur(3px) brightness(1.5);
+                box-shadow: 0 0 25px rgba(139, 0, 0, 0.8);
+            }
+            80% {
+                transform: translate(var(--tx2), var(--ty2)) scale(2);
+                opacity: 0.4;
+                background: radial-gradient(circle, #8B0000, #800000, #660000);
+                filter: blur(4px) brightness(1);
+                box-shadow: 0 0 15px rgba(128, 0, 0, 0.5);
+            }
+            100% {
+                transform: translate(calc(var(--tx2) * 1.2), calc(var(--ty2) * 1.2)) scale(0.5);
+                opacity: 0;
+                background: radial-gradient(circle, #800000, #660000, #440000);
+                filter: blur(6px) brightness(0.5);
+                box-shadow: 0 0 5px rgba(68, 0, 0, 0.2);
+            }
+        }
+
+        .impact-flash {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,193,7,0.6) 30%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        @keyframes impact-explosion {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 1;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.5);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(2.5);
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulse-ball {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+                box-shadow: 
+                    0 12px 24px rgba(0, 0, 0, 0.6),
+                    inset -6px -6px 12px rgba(0, 0, 0, 0.4),
+                    inset 6px 6px 12px rgba(255, 255, 255, 0.4),
+                    0 0 20px rgba(255, 193, 7, 0.3);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.08);
+                box-shadow: 
+                    0 16px 32px rgba(255, 193, 7, 0.5),
+                    inset -6px -6px 12px rgba(0, 0, 0, 0.4),
+                    inset 6px 6px 12px rgba(255, 255, 255, 0.5),
+                    0 0 30px rgba(255, 193, 7, 0.6);
+            }
+        }
+
+        @keyframes cue-strike {
+            0% {
+                left: -400px;
+                transform: translateY(-50%) rotate(-5deg);
+            }
+            80% {
+                left: -90px;
+                transform: translateY(-50%) rotate(-5deg);
+            }
+            85% {
+                left: -80px;
+                transform: translateY(-50%) rotate(-3deg);
+            }
+            100% {
+                left: -80px;
+                transform: translateY(-50%) rotate(-3deg);
+            }
+        }
+
+        @keyframes ball-shoot {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+                filter: brightness(1);
+            }
+            10% {
+                transform: translate(-50%, -50%) scale(0.85);
+                filter: brightness(1.5);
+            }
+            15% {
+                transform: translate(-50%, -50%) scale(1.2);
+                filter: brightness(2);
+            }
+            100% {
+                transform: translate(900px, -50%) scale(0.6) rotate(1080deg);
+                opacity: 0;
+                filter: brightness(1.5) hue-rotate(20deg);
+            }
+        }
+
+        .loading-complete .pool-cue {
+            animation: cue-strike 0.8s ease-out forwards;
+        }
+
+        .loading-complete .pool-ball {
+            animation: ball-shoot 1.4s ease-out forwards;
+        }
+
+        .loading-complete .impact-flash {
+            animation: impact-explosion 0.6s ease-out forwards;
+        }
+
+        .loading-text {
+            font-size: 18px;
+            color: var(--accent-color);
+            margin-top: 20px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.5;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .loading-dots {
+            display: inline-block;
+        }
+
+        .loading-dots::after {
+            content: '';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% {
+                content: '';
+            }
+            40% {
+                content: '.';
+            }
+            60% {
+                content: '..';
+            }
+            80%, 100% {
+                content: '...';
+            }
+        }
+
+        .register-btn {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: bold;
+            position: relative;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: linear-gradient(90deg, 
+                rgba(255, 69, 0, 0.1) 0%, 
+                rgba(255, 140, 0, 0.1) 50%, 
+                rgba(255, 215, 0, 0.1) 100%);
+            border: 2px solid rgba(255, 69, 0, 0.3);
+            transition: all 0.3s ease;
+            display: block;
+            overflow: hidden;
+            text-align: center;
+            margin: 10px auto 0 auto;
+        }
+
+        .register-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.1), 
+                transparent
+            );
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+
+        .register-btn:hover {
+            color: #fff;
+            background: linear-gradient(90deg, 
+                rgba(255, 69, 0, 0.8) 0%, 
+                rgba(255, 140, 0, 0.8) 50%, 
+                rgba(255, 215, 0, 0.8) 100%);
+            border-color: rgba(255, 69, 0, 0.8);
+            box-shadow: 
+                0 0 15px rgba(255, 69, 0, 0.6),
+                0 0 25px rgba(255, 140, 0, 0.4),
+                0 0 35px rgba(255, 215, 0, 0.2);
+            animation: fire-glow 2s ease-in-out infinite alternate;
+            transform: translateY(-2px);
+        }
+
+        .register-btn:hover::before {
+            transform: translateX(100%);
+        }
+
+        .register-btn:active {
+            transform: translateY(0px) scale(0.95);
+            box-shadow: 
+                0 0 25px rgba(255, 69, 0, 1),
+                0 0 40px rgba(255, 140, 0, 0.8),
+                0 0 60px rgba(255, 215, 0, 0.6);
+        }
+
+        .register-fire-particles {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .register-fire-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, #FFD700, #FF6347, #FF0000);
+            border-radius: 50%;
+            opacity: 0;
+            animation: register-fire-burst 1.5s ease-out forwards;
+            filter: blur(1px);
+            box-shadow: 0 0 8px rgba(255, 69, 0, 0.8);
+        }
+
+        @keyframes register-fire-burst {
+            0% {
+                transform: translate(0, 0) scale(0);
+                opacity: 1;
+                background: radial-gradient(circle, #FFD700, #FFD700, #FF6347);
+                filter: blur(0px) brightness(1.5);
+                box-shadow: 0 0 15px rgba(255, 215, 0, 1);
+            }
+            30% {
+                transform: translate(var(--tx), var(--ty)) scale(1.5);
+                opacity: 1;
+                background: radial-gradient(circle, #FF6347, #FF4500, #FF0000);
+                filter: blur(1px) brightness(1.8);
+                box-shadow: 0 0 20px rgba(255, 69, 0, 1);
+            }
+            60% {
+                transform: translate(calc(var(--tx) * 1.5), calc(var(--ty) * 1.5)) scale(2);
+                opacity: 0.8;
+                background: radial-gradient(circle, #FF4500, #FF0000, #8B0000);
+                filter: blur(2px) brightness(2);
+                box-shadow: 0 0 25px rgba(255, 0, 0, 1);
+            }
+            100% {
+                transform: translate(var(--tx2), var(--ty2)) scale(0.5);
+                opacity: 0;
+                background: radial-gradient(circle, #FF0000, #8B0000, #800000);
+                filter: blur(4px) brightness(1);
+                box-shadow: 0 0 10px rgba(139, 0, 0, 0.5);
+            }
+        }
+
+        @keyframes fire-glow {
+            0% {
+                box-shadow: 
+                    0 0 15px rgba(255, 69, 0, 0.4),
+                    0 0 30px rgba(255, 140, 0, 0.3),
+                    0 0 45px rgba(255, 215, 0, 0.1);
+            }
+            50% {
+                box-shadow: 
+                    0 0 25px rgba(255, 69, 0, 0.8),
+                    0 0 50px rgba(255, 140, 0, 0.6),
+                    0 0 75px rgba(255, 215, 0, 0.4);
+            }
+            100% {
+                box-shadow: 
+                    0 0 35px rgba(255, 69, 0, 1),
+                    0 0 70px rgba(255, 140, 0, 0.8),
+                    0 0 100px rgba(255, 215, 0, 0.6);
+            }
+        }
+    </style>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.querySelector('form[action="/login"]');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+
+            if (!loginForm) return;
+
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                loadingOverlay.style.display = 'flex';
+
+                const formData = new FormData(loginForm);
+
+                fetch('/login', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => {
+                    if (!response.redirected) {
+                        // Error sin redirección esperada
+                        loadingOverlay.style.display = 'none';
+                        loadingOverlay.classList.remove('loading-complete');
+                        window.location.reload();
+                        return;
+                    }
+
+                    const isError = response.url.includes('error=');
+                    const minDelay = isError ? 1000 : 2000; // 1-2s error, 2-3s éxito
+                    const extra = Math.floor(Math.random() * 1000);
+                    const delay = minDelay + extra;
+
+                    setTimeout(function() {
+                        loadingOverlay.classList.add('loading-complete');
+                        createFireParticles();
+
+                        setTimeout(function() {
+                            window.location.href = response.url;
+                        }, 1400); // tiempo para la animación final
+                    }, delay);
+                })
+                .catch(error => {
+                    console.error('Login error:', error);
+                    loadingOverlay.style.display = 'none';
+                    loadingOverlay.classList.remove('loading-complete');
+                    window.location.reload();
+                });
+            });
+        });
+
+        // Function to play impact sound
+        function playImpactSound() {
+            // Create audio context for sound generation
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Create multiple oscillators for a richer impact sound
+            const oscillator1 = audioContext.createOscillator();
+            const oscillator2 = audioContext.createOscillator();
+            const oscillator3 = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            // Connect oscillators to gain node
+            oscillator1.connect(gainNode);
+            oscillator2.connect(gainNode);
+            oscillator3.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Set frequencies for impact sound (lower frequencies for harder impact)
+            oscillator1.frequency.setValueAtTime(120, audioContext.currentTime);
+            oscillator1.frequency.exponentialRampToValueAtTime(60, audioContext.currentTime + 0.12);
+            
+            oscillator2.frequency.setValueAtTime(180, audioContext.currentTime);
+            oscillator2.frequency.exponentialRampToValueAtTime(90, audioContext.currentTime + 0.1);
+            
+            oscillator3.frequency.setValueAtTime(250, audioContext.currentTime);
+            oscillator3.frequency.exponentialRampToValueAtTime(120, audioContext.currentTime + 0.08);
+            
+            // Create envelope for impact (higher volume, harder sound)
+            gainNode.gain.setValueAtTime(0.6, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+            
+            // Start and stop oscillators
+            oscillator1.start(audioContext.currentTime);
+            oscillator2.start(audioContext.currentTime);
+            oscillator3.start(audioContext.currentTime);
+            oscillator1.stop(audioContext.currentTime + 0.2);
+            oscillator2.stop(audioContext.currentTime + 0.2);
+            oscillator3.stop(audioContext.currentTime + 0.2);
+            
+            // Add a stronger "click" sound component
+            const clickOsc = audioContext.createOscillator();
+            const clickGain = audioContext.createGain();
+            clickOsc.connect(clickGain);
+            clickGain.connect(audioContext.destination);
+            
+            clickOsc.frequency.setValueAtTime(1000, audioContext.currentTime);
+            clickGain.gain.setValueAtTime(0.2, audioContext.currentTime);
+            clickGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.03);
+            
+            clickOsc.start(audioContext.currentTime);
+            clickOsc.stop(audioContext.currentTime + 0.03);
+            
+            // Add a "thump" component for extra hardness
+            const thumpOsc = audioContext.createOscillator();
+            const thumpGain = audioContext.createGain();
+            thumpOsc.connect(thumpGain);
+            thumpGain.connect(audioContext.destination);
+            
+            thumpOsc.frequency.setValueAtTime(40, audioContext.currentTime);
+            thumpGain.gain.setValueAtTime(0.3, audioContext.currentTime);
+            thumpGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+            
+            thumpOsc.start(audioContext.currentTime);
+            thumpOsc.stop(audioContext.currentTime + 0.05);
+        }
+
+        // Function to create fire particles
+        function createFireParticles() {
+            const fireContainer = document.getElementById('fireParticles');
+            const particleCount = 40;
+            
+            // Play impact sound
+            playImpactSound();
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'fire-particle';
+                
+                // Random direction for each particle
+                const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.8;
+                const distance = 80 + Math.random() * 120;
+                const distance2 = distance + Math.random() * 80;
+                
+                particle.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
+                particle.style.setProperty('--ty', `${Math.sin(angle) * distance}px`);
+                particle.style.setProperty('--tx2', `${Math.cos(angle) * distance2}px`);
+                particle.style.setProperty('--ty2', `${Math.sin(angle) * distance2}px`);
+                
+                // Random size for particles (bigger for fire effect)
+                const size = 4 + Math.random() * 12;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Random delay for explosion effect
+                particle.style.animationDelay = `${Math.random() * 0.4}s`;
+                
+                // Random animation duration for variety
+                particle.style.animationDuration = `${1.5 + Math.random() * 1}s`;
+                
+                fireContainer.appendChild(particle);
+            }
+            
+            // Create additional fire trails
+            for (let j = 0; j < 15; j++) {
+                const trail = document.createElement('div');
+                trail.className = 'fire-particle';
+                trail.style.width = `${2 + Math.random() * 4}px`;
+                trail.style.height = `${20 + Math.random() * 30}px`;
+                trail.style.borderRadius = '50% 50% 50% 50% / 60% 60% 40% 40%';
+                
+                const trailAngle = Math.random() * Math.PI * 2;
+                const trailDistance = 100 + Math.random() * 150;
+                
+                trail.style.setProperty('--tx', `${Math.cos(trailAngle) * trailDistance}px`);
+                trail.style.setProperty('--ty', `${Math.sin(trailAngle) * trailDistance}px`);
+                trail.style.setProperty('--tx2', `${Math.cos(trailAngle) * trailDistance * 1.5}px`);
+                trail.style.setProperty('--ty2', `${Math.sin(trailAngle) * trailDistance * 1.5}px`);
+                
+                trail.style.animationDelay = `${Math.random() * 0.6}s`;
+                trail.style.animationDuration = `${2 + Math.random() * 1.5}s`;
+                
+                fireContainer.appendChild(trail);
+            }
+        }
+
+        // Function to create register button fire particles
+        function createRegisterFireParticles(button) {
+            // Remove existing particles
+            const existingContainer = button.querySelector('.register-fire-particles');
+            if (existingContainer) {
+                existingContainer.remove();
+            }
+            
+            // Create new container
+            const fireContainer = document.createElement('div');
+            fireContainer.className = 'register-fire-particles';
+            
+            const particleCount = 20;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'register-fire-particle';
+                
+                // Random direction for each particle
+                const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.5;
+                const distance = 30 + Math.random() * 50;
+                const distance2 = distance + Math.random() * 30;
+                
+                particle.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
+                particle.style.setProperty('--ty', `${Math.sin(angle) * distance}px`);
+                particle.style.setProperty('--tx2', `${Math.cos(angle) * distance2}px`);
+                particle.style.setProperty('--ty2', `${Math.sin(angle) * distance2}px`);
+                
+                // Random size for particles
+                const size = 2 + Math.random() * 6;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Random delay for explosion effect
+                particle.style.animationDelay = `${Math.random() * 0.2}s`;
+                
+                fireContainer.appendChild(particle);
+            }
+            
+            button.appendChild(fireContainer);
+            
+            // Remove particles after animation
+            setTimeout(() => {
+                fireContainer.remove();
+            }, 1500);
+        }
+
+        // Add click event to register button
+        document.addEventListener('DOMContentLoaded', function() {
+            const registerBtn = document.getElementById('registerBtn');
+            if (registerBtn) {
+                registerBtn.addEventListener('click', function(e) {
+                    createRegisterFireParticles(this);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

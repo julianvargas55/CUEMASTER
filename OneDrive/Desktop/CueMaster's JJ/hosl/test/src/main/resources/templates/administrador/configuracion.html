@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración | TEJO JJ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --dark-bg: #111818;
+            --card-bg: #1A2727;
+            --sidebar-bg: #101616;
+            --accent-color: #00BCD4;
+            --text-light: #E0E0E0;
+            --text-subtle: #999;
+            --green-paid: #219d5b;
+            --red-pending: #e74c3c;
+            --hover-bg: #223434;
+            --sombra: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+            --sombra-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+            --borde-radius: 10px;
+            --transicion: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        .main-dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar-menu {
+            width: 250px;
+            background-color: var(--sidebar-bg);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo-sidebar {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 0 20px;
+            color: var(--text-light);
+            font-size: 1.5em;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-sidebar i {
+            margin-right: 10px;
+            color: var(--accent-color);
+            font-size: 1.8rem;
+        }
+
+        .sidebar-menu nav {
+            flex-grow: 1;
+        }
+
+        .sidebar-menu ul {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: var(--text-subtle);
+            text-decoration: none;
+            transition: var(--transicion);
+        }
+
+        .sidebar-menu a:hover {
+            background-color: var(--card-bg);
+            color: var(--accent-color);
+        }
+
+        .sidebar-menu li.active a {
+            background-color: var(--card-bg);
+            color: var(--accent-color);
+            border-left: 4px solid var(--accent-color);
+            padding-left: 16px;
+        }
+
+        .sidebar-menu a i {
+            font-size: 24px;
+            margin-right: 15px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+        }
+
+        .sidebar-footer a {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: var(--text-subtle);
+            text-decoration: none;
+            transition: var(--transicion);
+        }
+
+        .sidebar-footer a:hover {
+            color: var(--accent-color);
+        }
+
+        .sidebar-footer a i {
+            font-size: 24px;
+            margin-right: 15px;
+        }
+
+        .dashboard-content {
+            flex: 1;
+            padding: 30px;
+            background-color: var(--dark-bg);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dashboard-header h1 {
+            font-size: 1.8rem;
+            color: var(--text-light);
+            font-weight: 700;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 15px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            background-color: var(--card-bg);
+            padding: 10px 16px;
+            border-radius: 50px;
+            box-shadow: var(--sombra);
+        }
+
+        .user-info i {
+            font-size: 1.5rem;
+            margin-right: 10px;
+            color: var(--accent-color);
+        }
+
+        .user-info span {
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        .action-btn {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: var(--dark-bg);
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transicion);
+            text-decoration: none;
+            border: none;
+            font-size: 0.9rem;
+        }
+
+        .action-btn:hover {
+            background-color: #00a5bb;
+            transform: translateY(-2px);
+        }
+
+        .content-section {
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            border-left: 4px solid var(--accent-color);
+            padding-left: 15px;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            color: var(--text-light);
+            font-weight: 700;
+        }
+
+        .form-container {
+            background-color: var(--card-bg);
+            border-radius: var(--borde-radius);
+            padding: 25px;
+            box-shadow: var(--sombra);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: var(--hover-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--borde-radius);
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 1024px) {
+            .main-dashboard-container {
+                flex-direction: column;
+            }
+            
+            .sidebar-menu {
+                width: 100%;
+                height: auto;
+            }
+            
+            .dashboard-content {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .user-info {
+                margin-top: 15px;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .dashboard-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-dashboard-container">
+        
+        <aside class="sidebar-menu">
+            <div class="logo-sidebar">
+                <i class="fas fa-hand-rock"></i> TEJO JJ
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="indextejo.html"><i class="fas fa-home"></i> Resumen Operacional</a></li>
+                    <li><a href="reservas.html"><i class="fas fa-calendar-alt"></i> Reservas</a></li>
+                    <li><a href="inventario.html"><i class="fas fa-clipboard-list"></i> Inventario</a></li>
+                    <li><a href="reportes.html"><i class="fas fa-chart-line"></i> Reportes</a></li>
+                    <li class="active"><a href="configuracion.html"><i class="fas fa-cog"></i> Configuración</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="administrador.html"><i class="fas fa-sign-out-alt"></i> Regresar</a>
+            </div>
+        </aside>
+
+        <main class="dashboard-content">
+            
+            <header class="dashboard-header">
+                <h1>Configuración del Sistema</h1>
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i> 
+                    <span>Administrador</span>
+                </div>
+            </header>
+
+            <div class="content-section">
+                <h2 class="section-title">Configuración General</h2>
+                
+                <div class="form-container">
+                    <h3 style="margin-bottom: 20px; color: var(--accent-color);">Información del Establecimiento</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nombre">Nombre del Establecimiento</label>
+                            <input type="text" id="nombre" class="form-control" value="TEJO JJ">
+                        </div>
+                        <div class="form-group">
+                            <label for="telefono">Teléfono</label>
+                            <input type="text" id="telefono" class="form-control" value="+52 55 1234 5678">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="direccion">Dirección</label>
+                        <input type="text" id="direccion" class="form-control" value="Av. Principal #123, Col. Centro">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="horario-apertura">Horario de Apertura</label>
+                            <input type="time" id="horario-apertura" class="form-control" value="09:00">
+                        </div>
+                        <div class="form-group">
+                            <label for="horario-cierre">Horario de Cierre</label>
+                            <input type="time" id="horario-cierre" class="form-control" value="22:00">
+                        </div>
+                    </div>
+                    <button class="action-btn">Guardar Cambios</button>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h2 class="section-title">Configuración de Canchas</h2>
+                
+                <div class="form-container">
+                    <h3 style="margin-bottom: 20px; color: var(--accent-color);">Precios y Tarifas</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="precio-hora">Precio por Hora (MXN)</label>
+                            <input type="number" id="precio-hora" class="form-control" value="150">
+                        </div>
+                        <div class="form-group">
+                            <label for="precio-media">Media Hora (MXN)</label>
+                            <input type="number" id="precio-media" class="form-control" value="80">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="max-personas">Máximo Personas por Cancha</label>
+                            <input type="number" id="max-personas" class="form-control" value="8">
+                        </div>
+                        <div class="form-group">
+                            <label for="tiempo-minimo">Tiempo Mínimo (minutos)</label>
+                            <input type="number" id="tiempo-minimo" class="form-control" value="30">
+                        </div>
+                    </div>
+                    <button class="action-btn">Actualizar Tarifas</button>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h2 class="section-title">Configuración de Notificaciones</h2>
+                
+                <div class="form-container">
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center;">
+                            <input type="checkbox" checked style="margin-right: 10px;">
+                            Notificar reservas pendientes de confirmación
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center;">
+                            <input type="checkbox" checked style="margin-right: 10px;">
+                            Alertas de stock bajo
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center;">
+                            <input type="checkbox" style="margin-right: 10px;">
+                            Recordatorios de mantenimiento
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label for="email-notificaciones">Email para notificaciones</label>
+                        <input type="email" id="email-notificaciones" class="form-control" value="admin@tejojj.com">
+                    </div>
+                    <button class="action-btn">Guardar Preferencias</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</body>
+</html>
